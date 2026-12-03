@@ -1,0 +1,104 @@
+# Offline Voice-to-Action Controller — configuration
+# Every component runs on this machine. Nothing here points at the internet.
+
+[privacy]
+# Patch Python's sockets so this process can only talk to localhost (Ollama).
+# Any attempt to reach an outside server raises an error instead of leaking data.
+block_network = true
+
+[network]
+# Works both online and offline:
+#   auto    - everything runs locally; when the PC has internet, web features are also available
+#             ("search google for ...", "play ... on youtube", "open gmail"). They open in your browser,
+#             so this assistant itself still never sends your voice, screen or files anywhere.
+#   offline - never use internet features, even when connected
+#   online  - always offer internet features
+mode = "auto"
+
+[stt]
+# "auto" tries faster-whisper first, then Vosk, then falls back to typed input.
+engine = "auto"            # auto | whisper | vosk | text
+whisper_model = "base.en"  # tiny.en | base.en | small.en  (downloaded once into models/whisper)
+vosk_model = "models/vosk-model-small-en-us-0.15"
+sample_rate = 16000
+max_listen_seconds = 15
+silence_seconds = 1.3      # pause length that ends a command
+# The language you SPEAK: en | ta (Tamil) | hi (Hindi) | auto. Tamil/Hindi speech is translated to
+# English on this PC by the multilingual Whisper model (python scripts\download_models.py --whisper
+# --whisper-size small, ~480 MB once). You can also switch it in the window.
+language = "en"
+multilingual_model = "small"
+
+[activation]
+# wake_word: fully hands-free, say "computer, open my physics folder ..."
+# push_to_talk: press Enter, then speak (or type the command instead)
+mode = "push_to_talk"
+wake_word = "computer"
+
+[tts]
+enabled = true
+# kokoro: natural offline neural voices (python scripts\download_models.py --kokoro, ~350 MB once)
+# sapi:   the built-in Windows voice      auto: Kokoro if downloaded, else Windows
+engine = "auto"
+# Voices: af_heart af_bella af_nicole af_sarah af_sky (US female) · am_michael am_adam am_fenrir (US male)
+#         bf_emma bf_isabella (UK female) · bm_george bm_lewis (UK male) · hf_alpha hf_beta hm_omega hm_psi (Hindi)
+kokoro_voice = "af_heart"
+kokoro_speed = 1.0
+kokoro_model = "models/kokoro/kokoro-v1.0.onnx"
+kokoro_voices = "models/kokoro/voices-v1.0.bin"
+rate = 185                 # Windows voice speed
+sapi_voice = "zira"        # Windows fallback voice: zira (female) or david (male)
+# The voice talks in parallel with the work. narrate_steps: announce each step of a multi-step
+# task while it is being done ("Step 2: draw a house in Paint").
+narrate_steps = true
+
+[llm]
+enabled = true
+host = "http://127.0.0.1:11434"   # must be loopback; remote hosts are refused
+model = "llama3.2:3b"
+timeout = 90
+
+[agent]
+# auto: fast rule planner for common phrasings, local LLM for everything else
+#       (and for recovering when a rule-planned step fails)
+planner = "auto"           # auto | rules | llm
+max_steps = 15
+app_launch_wait = 2.0
+# Show the planned workflow (on screen + spoken) and ask "Is this workflow correct?" before
+# doing anything. Answer yes / no / a change such as "change 3pm to 4pm".
+confirm_workflow = true
+
+[gui]
+# python -m voice_controller --gui
+always_on_top = true          # keep the assistant window visible while apps open
+auto_listen_answers = true    # when it asks "is this correct?", start the microphone automatically
+hotkey = "ctrl+alt+space"     # press anywhere in Windows to talk (even when the window is hidden)
+hands_free = false            # true: always listening for the wake word ("computer, play a song")
+
+[browser]
+# Every web page opens in Google Chrome (never Edge, even though Windows' default is Edge).
+# assistant: web tasks run in the assistant's own Chrome window, which it can click/type in reliably
+#            (sign in to YouTube/Google there once - it remembers). default: a tab in your own Chrome.
+control = "assistant"
+app = "chrome"
+port = 9334                   # local control port (127.0.0.1 only)
+profile = "chrome-profile"
+
+[search]
+roots = ["~/Documents", "~/Desktop", "~/Downloads", "~/OneDrive/Documents", "~/OneDrive/Desktop", "demo_data/Documents"]
+max_depth = 6
+
+[messaging]
+# mailto: open a draft in the default mail app (works offline; it sits in the Outbox until you reconnect)
+# file:   write the draft to drafts/ and open it in the text editor
+# gmail:  online -> Gmail compose window in your browser, pre-filled (say "send it" to send)
+#         offline -> draft saved to drafts/, opened in Notepad and copied to the clipboard
+method = "gmail"
+contacts_file = "contacts.json"
+drafts_dir = "drafts"
+
+[safety]
+confirm_phrases = ["yes", "yeah", "yep", "go ahead", "confirm", "do it", "proceed", "sure", "okay", "ok"]
+deny_words = ["no", "nope", "stop", "cancel", "don't", "dont", "wait", "abort", "never"]
+risky_click_words = ["send", "delete", "remove", "pay", "purchase", "buy", "submit", "post", "transfer", "uninstall", "erase", "publish", "share", "format"]
+messaging_windows = ["message", "mail", "outlook", "thunderbird", "compose", "write:", "whatsapp", "teams", "telegram", "slack", "discord", "signal"]

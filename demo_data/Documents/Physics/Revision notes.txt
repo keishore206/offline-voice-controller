@@ -1,0 +1,1 @@
+Pendulum: T = 2*pi*sqrt(L/g)

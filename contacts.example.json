@@ -1,0 +1,12 @@
+{
+  "Arjun": {
+    "email": "arjun@example.com",
+    "phone": "",
+    "aliases": ["arjun", "arjun kumar", "are june", "arjen", "argun"]
+  },
+  "Priya": {
+    "email": "priya@example.com",
+    "phone": "",
+    "aliases": ["priya", "pria", "preya"]
+  }
+}

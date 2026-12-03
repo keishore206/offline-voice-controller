@@ -1,0 +1,31 @@
+# Speech-to-text (one is enough; whisper is more accurate, vosk is lighter)
+faster-whisper>=1.0
+vosk>=0.3.45
+sounddevice>=0.4.6
+numpy>=1.24
+
+# Text-to-speech (uses Windows SAPI5 / macOS NSSpeech / espeak — all offline)
+pyttsx3>=2.90
+# Natural Kokoro voices (ONNX, CPU). Model: python scripts\download_models.py --kokoro
+kokoro-onnx>=0.4
+
+# Screen vision + control
+mss>=9.0
+pillow>=10.0
+rapidocr-onnxruntime>=1.3
+pyautogui>=0.9.54
+pygetwindow>=0.0.9
+pyperclip>=1.8
+
+# Web page control (assistant browser), volume, Recycle Bin
+websocket-client>=1.6
+pycaw>=20240210
+send2trash>=1.8
+
+# Reading documents
+python-docx>=1.1
+openpyxl>=3.1
+
+# Dev / packaging
+pytest>=8.0
+pyinstaller>=6.0

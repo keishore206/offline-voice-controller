@@ -1,0 +1,29 @@
+# Python / tooling
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.spec
+
+# Downloaded models (hundreds of MB - get them with: python scripts\download_models.py)
+models/
+
+# Browser profiles of the assistant's own browser window (cookies, sign-ins)
+browser-profile/
+chrome-profile/
+
+# Personal data created while using the assistant
+contacts.json
+drafts/
+logs/
+memory.json
+reminders.json
+
+# Demo video output (the finished video is attached to the GitHub release instead)
+demo_video/
+
+# Personal run sheet (contains real email addresses)
+DEMO_VIDEO_SCRIPT.md
