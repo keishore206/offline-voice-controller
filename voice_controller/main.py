@@ -161,9 +161,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--doctor", action="store_true", help="check every component and exit")
     ap.add_argument("--gui", action="store_true", help="open the assistant window (talk or type, approve workflows)")
     ap.add_argument("--no-confirm", action="store_true", help="skip the 'is this workflow correct?' question")
+    ap.add_argument("--high-contrast", action="store_true", help="window in high-contrast colours (WCAG AAA)")
+    ap.add_argument("--text-scale", type=float, metavar="F", help="text size in the window, e.g. 1.5 = 150%%")
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
+    if args.high_contrast:
+        cfg["gui"]["high_contrast"] = True
+    if args.text_scale:
+        cfg["gui"]["text_scale"] = args.text_scale
     if args.no_confirm:
         cfg["agent"]["confirm_workflow"] = False
     if cfg["privacy"]["block_network"]:

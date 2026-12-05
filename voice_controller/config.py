@@ -29,7 +29,9 @@ DEFAULTS: dict = {
             "kokoro_model": "models/kokoro/kokoro-v1.0.onnx", "kokoro_voices": "models/kokoro/voices-v1.0.bin"},
     "llm": {"enabled": True, "host": "http://127.0.0.1:11434", "model": "llama3.2:3b", "timeout": 90},
     "agent": {"planner": "auto", "max_steps": 15, "app_launch_wait": 2.0, "confirm_workflow": True},
-    "gui": {"always_on_top": True, "auto_listen_answers": True, "hotkey": "ctrl+alt+space", "hands_free": False},
+    "gui": {"always_on_top": True, "auto_listen_answers": True, "hotkey": "ctrl+alt+space", "hands_free": False,
+            "high_contrast": "auto",      # true / false / "auto" (follow the Windows contrast theme)
+            "text_scale": 1.0},           # 0.8 .. 2.5; Ctrl + / Ctrl - / Ctrl 0 change it while running
     "browser": {"control": "assistant", "app": "chrome", "port": 9334, "profile": "chrome-profile"},
     "search": {"roots": ["~/Documents", "~/Desktop", "~/Downloads"], "max_depth": 6},
     "messaging": {"method": "mailto", "contacts_file": "contacts.json", "drafts_dir": "drafts"},

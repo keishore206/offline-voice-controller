@@ -19,9 +19,11 @@ import sys
 import threading
 import time
 import tkinter as tk
+from tkinter import font as tkfont
 from tkinter import ttk
 
 from . import __version__
+from . import accessibility as A
 from .agent import Agent, Events
 from .llm import LocalLLM
 from .safety import Guard
@@ -39,8 +41,7 @@ FOCUS_TOOLS = {"type_text", "press_keys", "scroll", "click_text", "send_message"
 CONSOLE_TITLES = ("powershell", "command prompt", "cmd.exe", "windows terminal", "python.exe")
 EXIT_WORDS = {"exit", "quit", "goodbye", "close the assistant"}
 ICONS = {"todo": "○", "running": "▶", "ok": "✔", "failed": "✖", "cancelled": "⊘"}
-C = dict(bg="#f4f6f9", panel="#ffffff", ink="#1d2330", muted="#6b7280", you="#1d4ed8", ai="#0f766e",
-         ok="#15803d", bad="#b91c1c", warn="#b45309", run="#1d4ed8", border="#dfe3ea", accent="#2563eb")
+C = dict(A.DEFAULT)        # colours of the window; replaced by A.HIGH_CONTRAST in high-contrast mode (see App)
 EXAMPLES = ["play a song",
             "remind me in 10 minutes to drink water",
             "open paint and draw a house",
@@ -92,6 +93,13 @@ class App(Events):
         self.wake = str(cfg["activation"].get("wake_word", "computer")).lower().strip() or "computer"
         self._wake_listening = False
         self._expect_command = False
+        # accessibility: high-contrast colours (config / --high-contrast / Windows setting) and text size
+        self.high_contrast = A.want_high_contrast(gcfg.get("high_contrast", "auto"))
+        C.clear()
+        C.update(A.HIGH_CONTRAST if self.high_contrast else A.DEFAULT)
+        self.TONES = A.TONES_HIGH_CONTRAST if self.high_contrast else A.TONES_DEFAULT
+        self.text_scale = A.clamp_scale(gcfg.get("text_scale", 1.0))
+        self.F: dict[str, tkfont.Font] = {}
 
         if sys.platform == "win32":  # sharp text on scaled displays; matches mss/pyautogui coordinates
             try:  # its own taskbar button + icon, instead of Python's
@@ -147,27 +155,40 @@ class App(Events):
         r.minsize(int(400 * s), int(520 * s))
         r.attributes("-topmost", on_top)
 
-        base = ("Segoe UI", 10)
+        # one named font per role: Ctrl + / Ctrl - / Ctrl 0 resize every piece of text at once (see zoom())
+        for role, (family, _size, weight, slant) in A.FONT_ROLES.items():
+            self.F[role] = tkfont.Font(root=r, family=family, size=A.font_size(role, self.text_scale),
+                                       weight=weight, slant=slant)
+        base = self.F["base"]
         style = ttk.Style(r)
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
+        # visible keyboard focus on every control (2 px ring in the focus colour)
+        for cls in ("TButton", "Yes.TButton", "No.TButton", "Mic.TButton", "Ex.TButton", "TCheckbutton"):
+            style.configure(cls, focuscolor=C["focus"], focusthickness=2)
+        style.map("TEntry", bordercolor=[("focus", C["focus"])], lightcolor=[("focus", C["focus"])])
+        style.map("TCombobox", bordercolor=[("focus", C["focus"])], lightcolor=[("focus", C["focus"])])
+        style.configure("TCheckbutton", foreground=C["ink"])
+        style.map("TCheckbutton", background=[("active", C["bg"])], foreground=[("active", C["ink"])])
         style.configure("TFrame", background=C["bg"])
         style.configure("Panel.TFrame", background=C["panel"])
         style.configure("TLabel", background=C["bg"], foreground=C["ink"], font=base)
-        style.configure("Muted.TLabel", background=C["bg"], foreground=C["muted"], font=("Segoe UI", 9))
-        style.configure("H.TLabel", background=C["bg"], foreground=C["ink"], font=("Segoe UI Semibold", 11))
-        style.configure("Title.TLabel", background=C["bg"], foreground=C["ink"], font=("Segoe UI Semibold", 14))
+        style.configure("Muted.TLabel", background=C["bg"], foreground=C["muted"], font=self.F["small"])
+        style.configure("H.TLabel", background=C["bg"], foreground=C["ink"], font=self.F["heading"])
+        style.configure("Title.TLabel", background=C["bg"], foreground=C["ink"], font=self.F["title"])
         style.configure("TButton", font=base, padding=(10, 6))
-        style.configure("Yes.TButton", font=("Segoe UI Semibold", 10), foreground="#ffffff", background=C["ok"])
-        style.map("Yes.TButton", background=[("disabled", "#cbd5d1"), ("active", "#166534")])
-        style.configure("No.TButton", font=("Segoe UI Semibold", 10), foreground="#ffffff", background=C["bad"])
-        style.map("No.TButton", background=[("disabled", "#e2cfcf"), ("active", "#991b1b")])
-        style.configure("Mic.TButton", font=("Segoe UI Semibold", 10), foreground="#ffffff", background=C["accent"])
-        style.map("Mic.TButton", background=[("disabled", "#c7d2e6"), ("active", "#1e40af")])
-        style.configure("Ex.TButton", font=("Segoe UI", 8), padding=(6, 2))
-        style.configure("TCheckbutton", background=C["bg"], font=("Segoe UI", 9))
+        style.configure("Yes.TButton", font=self.F["bold"], foreground=C["on_button"], background=C["ok"])
+        # hover colours keep the button text readable in both palettes
+        hover = (lambda dark: "#ffffff" if self.high_contrast else dark)
+        style.map("Yes.TButton", background=[("disabled", "#cbd5d1"), ("active", hover("#166534"))])
+        style.configure("No.TButton", font=self.F["bold"], foreground=C["on_button"], background=C["bad"])
+        style.map("No.TButton", background=[("disabled", "#e2cfcf"), ("active", hover("#991b1b"))])
+        style.configure("Mic.TButton", font=self.F["bold"], foreground=C["on_button"], background=C["accent"])
+        style.map("Mic.TButton", background=[("disabled", "#c7d2e6"), ("active", hover("#1e40af"))])
+        style.configure("Ex.TButton", font=self.F["tiny"], padding=(6, 2))
+        style.configure("TCheckbutton", background=C["bg"], font=self.F["small"])
 
         outer = ttk.Frame(r, padding=12)
         outer.pack(fill="both", expand=True)
@@ -176,16 +197,16 @@ class App(Events):
         top = ttk.Frame(outer)
         top.pack(fill="x")
         ttk.Label(top, text=TITLE, style="Title.TLabel").pack(side="left")
-        self.net_label = tk.Label(top, text="", bg=C["bg"], fg=C["muted"], font=("Segoe UI Semibold", 9))
+        self.net_label = tk.Label(top, text="", bg=C["bg"], fg=C["muted"], font=self.F["small_bold"])
         self.net_label.pack(side="right")
         if self.dry_run:
             tk.Label(outer, text="PRACTICE MODE (--dry-run): I only show what I would do - nothing really "
                                  "happens on your PC. Start without --dry-run to do it for real.",
-                     bg="#fef3c7", fg="#92400e", font=("Segoe UI Semibold", 9), wraplength=w - 40,
+                     bg=C["banner_bg"], fg=C["banner_fg"], font=self.F["small_bold"], wraplength=w - 40,
                      justify="left", padx=8, pady=6).pack(fill="x", pady=(6, 0))
         # big "what I'm doing right now" banner, so you can follow along while apps open
-        self.status = tk.Label(outer, text="Starting...", bg="#e5e7eb", fg=C["ink"], anchor="w",
-                               font=("Segoe UI Semibold", 10), padx=8, pady=5, wraplength=w - 40, justify="left")
+        self.status = tk.Label(outer, text="Starting...", bg=C["status_bg"], fg=C["ink"], anchor="w",
+                               font=self.F["bold"], padx=8, pady=5, wraplength=w - 40, justify="left")
         self.status.pack(fill="x", pady=(6, 0))
         self.engines = ttk.Label(outer, text="", style="Muted.TLabel")
         self.engines.pack(fill="x", pady=(2, 8))
@@ -204,8 +225,8 @@ class App(Events):
                            ("failed", C["bad"]), ("cancelled", C["bad"]), ("warn", C["warn"])):
             self.wf_text.tag_configure(tag, foreground=color)
         self.wf_text.tag_configure("line", foreground=C["ink"], lmargin2=34)
-        self.wf_text.tag_configure("detail", foreground=C["muted"], font=("Segoe UI", 8), lmargin1=34, lmargin2=34)
-        self.wf_text.tag_configure("bold", font=("Segoe UI Semibold", 10))
+        self.wf_text.tag_configure("detail", foreground=C["muted"], font=self.F["tiny"], lmargin1=34, lmargin2=34)
+        self.wf_text.tag_configure("bold", font=self.F["bold"])
 
         # --- question bar (yes / no)
         self.q_frame = ttk.Frame(outer)
@@ -214,10 +235,10 @@ class App(Events):
         self.q_label.pack(fill="x")
         btns = ttk.Frame(self.q_frame)
         btns.pack(fill="x", pady=(4, 0))
-        self.yes_btn = ttk.Button(btns, text="✔  Yes, go ahead", style="Yes.TButton",
+        self.yes_btn = ttk.Button(btns, text="✔  Yes, go ahead", style="Yes.TButton", underline=3,
                                   command=lambda: self.answer("yes, go ahead"), state="disabled")
         self.yes_btn.pack(side="left", expand=True, fill="x", padx=(0, 4))
-        self.no_btn = ttk.Button(btns, text="✖  No, cancel", style="No.TButton",
+        self.no_btn = ttk.Button(btns, text="✖  No, cancel", style="No.TButton", underline=3,
                                  command=lambda: self.answer("no"), state="disabled")
         self.no_btn.pack(side="left", expand=True, fill="x", padx=(4, 0))
         self.q_hint = ttk.Label(self.q_frame, text="", style="Muted.TLabel", wraplength=w - 40, justify="left")
@@ -233,27 +254,29 @@ class App(Events):
         sb.configure(command=self.chat.yview)
         sb.pack(side="right", fill="y")
         self.chat.pack(side="left", fill="both", expand=True)
-        self.chat.tag_configure("you_name", foreground=C["you"], font=("Segoe UI Semibold", 9))
-        self.chat.tag_configure("ai_name", foreground=C["ai"], font=("Segoe UI Semibold", 9))
+        self.chat.tag_configure("you_name", foreground=C["you"], font=self.F["small_bold"])
+        self.chat.tag_configure("ai_name", foreground=C["ai"], font=self.F["small_bold"])
         self.chat.tag_configure("you", foreground=C["ink"], spacing3=8)
         self.chat.tag_configure("ai", foreground=C["ink"], spacing3=8)
-        self.chat.tag_configure("sys", foreground=C["muted"], font=("Segoe UI", 9, "italic"), spacing3=6)
+        self.chat.tag_configure("sys", foreground=C["muted"], font=self.F["small_italic"], spacing3=6)
 
         # --- input
         inp = ttk.Frame(outer)
         inp.pack(fill="x")
-        self.entry = ttk.Entry(inp, font=("Segoe UI", 11))
+        self.entry = ttk.Entry(inp, font=self.F["entry"])
         self.entry.pack(side="left", fill="x", expand=True, ipady=5)
         self.entry.bind("<Return>", lambda e: self.submit())
-        self.send_btn = ttk.Button(inp, text="Send", command=self.submit)
+        self.send_btn = ttk.Button(inp, text="Send", command=self.submit, underline=1)
         self.send_btn.pack(side="left", padx=(6, 0))
         self.mic_btn = ttk.Button(inp, text="●  Speak", style="Mic.TButton", command=self.toggle_mic,
-                                  state="disabled")
+                                  state="disabled", underline=3)
         self.mic_btn.pack(side="left", padx=(6, 0))
-        self.stop_btn = ttk.Button(inp, text="■ Stop task", style="No.TButton", command=self.request_stop)
+        self.stop_btn = ttk.Button(inp, text="■ Stop task", style="No.TButton", command=self.request_stop,
+                                   underline=7)
         r.bind("<F2>", lambda e: self.toggle_mic())
         r.bind("<Control-space>", lambda e: self.toggle_mic())
         r.bind("<Escape>", lambda e: self.answer("no") if self.asking else self.request_stop())
+        self._bind_keyboard()
 
         ex = ttk.Frame(outer)
         ex.pack(fill="x", pady=(6, 0))
@@ -282,7 +305,8 @@ class App(Events):
         ttk.Checkbutton(opts2, text="Use internet features when connected (web search, websites)",
                         variable=self.web_var, command=self._toggle_web).pack(side="left")
         hk = str(self.cfg["gui"].get("hotkey", "ctrl+alt+space")).title().replace("+", "+")
-        ttk.Label(opts2, text=f"F2 or {hk} = speak · Esc = no/stop", style="Muted.TLabel").pack(side="right")
+        ttk.Label(opts2, text=f"F2 or {hk} = speak · Esc = no/stop · Alt+Y / Alt+N = yes / no · Ctrl +/- = text size",
+                  style="Muted.TLabel", wraplength=w - 40, justify="right").pack(side="right")
         opts4 = ttk.Frame(outer)
         opts4.pack(fill="x", pady=(2, 0))
         self.hf_var = tk.BooleanVar(value=self.hands_free)
@@ -311,6 +335,29 @@ class App(Events):
 
         self._render_workflow()
         self.entry.focus_set()
+
+    # ================================================================== accessibility
+    def _bind_keyboard(self) -> None:
+        """Alt+letter for every main button (the letter is underlined), Ctrl + / - / 0 for text size."""
+        r = self.root
+        keys = {"y": self.yes_btn, "n": self.no_btn, "s": self.mic_btn, "e": self.send_btn, "t": self.stop_btn}
+        for key, btn in keys.items():
+            for k in (key, key.upper()):
+                # invoke() does nothing while the button is disabled, exactly like a mouse click
+                r.bind(f"<Alt-{k}>", lambda e, b=btn: (b.invoke(), "break")[1])
+        for seq in ("<Control-plus>", "<Control-equal>", "<Control-KP_Add>"):
+            r.bind(seq, lambda e: self.zoom(+0.1))
+        for seq in ("<Control-minus>", "<Control-KP_Subtract>"):
+            r.bind(seq, lambda e: self.zoom(-0.1))
+        r.bind("<Control-0>", lambda e: self.zoom(None))
+
+    def zoom(self, step: float | None) -> None:
+        """Change the size of all text (None = back to the configured size)."""
+        default = A.clamp_scale(self.cfg.get("gui", {}).get("text_scale", 1.0))
+        self.text_scale = default if step is None else A.clamp_scale(self.text_scale + step)
+        for role, f in self.F.items():
+            f.configure(size=A.font_size(role, self.text_scale))
+        self.set_status(f"Text size {round(self.text_scale * 100)}%")
 
     # ================================================================== thread plumbing
     def ui(self, fn) -> None:
@@ -756,12 +803,17 @@ class App(Events):
             self.cmd_q.put(("__say__", "Hi, this is how I sound."))
 
     # ================================================================== display helpers
-    TONES = {"idle": ("#e5e7eb", "#1d2330"), "work": ("#dbeafe", "#1e3a8a"), "listen": ("#e0e7ff", "#3730a3"),
-             "ask": ("#fef3c7", "#92400e"), "ok": ("#dcfce7", "#166534"), "bad": ("#fee2e2", "#991b1b")}
+    TONES = A.TONES_DEFAULT  # replaced per instance in high-contrast mode
 
     def set_status(self, text: str, tone: str = "idle") -> None:
         bg, fg = self.TONES.get(tone, self.TONES["idle"])
-        self.ui(lambda: self.status.configure(text=_bmp(text), bg=bg, fg=fg))
+
+        def show():
+            self.status.configure(text=_bmp(text), bg=bg, fg=fg)
+            # screen readers announce the window title: keep the current status in it
+            short = " ".join(str(text).split())
+            self.root.title(_bmp(f"{TITLE} - {short[:80]}" if short else TITLE))
+        self.ui(show)
 
     def _check_internet(self) -> None:
         self._update_net()

@@ -235,13 +235,30 @@ Contacts and spoken-name aliases (for STT mistakes such as "are june") are store
 Copy `contacts.example.json` to `contacts.json` and put your own people in it. Add a `"phone"` number
 for WhatsApp. `contacts.json` is git-ignored, so your contacts never get pushed.
 
+## Accessibility
+
+Made for people who find the mouse and keyboard hard to use; details in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+- **Voice only:** push-to-talk (F2 / Ctrl+Space / Ctrl+Alt+Space) or hands-free wake word; every reply,
+  workflow and question is **spoken**, and the status is mirrored in the window title for screen readers.
+- **Text size:** Ctrl + / Ctrl - / Ctrl 0, or `--text-scale 1.5` (80-250 %, all text resizes together).
+- **High contrast:** follows the Windows contrast theme automatically, or `--high-contrast` (all text 7:1+, WCAG AAA).
+  The default colours meet WCAG AA (4.5:1+).
+- **Keyboard:** Tab through everything with a visible focus ring; Alt+Y / Alt+N / Alt+S / Alt+E / Alt+T for
+  yes / no / speak / send / stop; Esc = no or stop.
+
+```powershell
+python -m voice_controller --gui --high-contrast --text-scale 1.4
+```
+
 ## Tests
 
 ```powershell
 python -m pytest -q
 ```
-The tests cover the full student scenario end-to-end on a real .docx (dry-run), unpunctuated STT
-output, confirmation gates (yes/no), and the offline socket guard.
+161 tests. They cover the full student scenario end-to-end on a real .docx (dry-run), unpunctuated STT
+output, confirmation gates (yes/no), the offline socket guard, and accessibility
+(`tests/test_accessibility.py`: WCAG contrast of both palettes, high-contrast setting, text scaling on a live Tk
+window, keyboard shortcuts and focus ring).
 
 ## Deploy
 
