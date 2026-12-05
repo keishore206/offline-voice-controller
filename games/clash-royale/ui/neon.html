@@ -264,7 +264,11 @@ function sizeCanvas(c, r, off) {
 const bgC = $("bg"), bg = bgC.getContext("2d");
 const backdrop = document.createElement("canvas"), bk = backdrop.getContext("2d");
 const dust = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random(), v: .004 + Math.random() * .012, p: Math.random() * TAU, c: Math.random() }));
-function rg(ctx, x, y, r, stops) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); for (const [o, c] of stops) g.addColorStop(o, c); return g; }
+function rg(ctx, x, y, r, stops) {               // radius kept positive: a tiny / hidden window must not throw
+  const g = ctx.createRadialGradient(x || 0, y || 0, 0, x || 0, y || 0, Math.max(1, r || 1));
+  for (const [o, c] of stops) g.addColorStop(o, c);
+  return g;
+}
 function buildBackdrop() {
   backdrop.width = bgC.width; backdrop.height = bgC.height;
   const c = bk; c.setTransform(DPR, 0, 0, DPR, 0, 0);
