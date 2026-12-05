@@ -5,6 +5,27 @@ English. It turns the task into a **workflow** and shows it on screen while read
 asks **"Is this workflow correct?"**. It only starts after you say yes. It also asks a second time
 before anything that can't be undone. No audio, screen data or text ever leaves the machine.
 
+| | Link |
+|---|---|
+| ▶ **Live demo** (runs this repo's real planner in your browser) | **[keishore206.github.io/offline-voice-controller](https://keishore206.github.io/offline-voice-controller/)** |
+| 🎮 **Voice-to-action for games** (Clash Royale web demo) | [keishore206.github.io/offline-voice-controller/cr](https://keishore206.github.io/offline-voice-controller/cr/) |
+| ⬇ **Android app** (CRVoice.apk: offline speech, AI mode) | [download the latest APK](https://github.com/keishore206/offline-voice-controller/releases/latest/download/CRVoice.apk) |
+| ⌨ **Windows apps** | `start-assistant.bat` (this assistant) · [`games/clash-royale/run.bat`](games/clash-royale) (game controller) |
+
+**What's in this repository**
+
+| Part | What it does | Where |
+|---|---|---|
+| **System controller** | voice → workflow → "Is this workflow correct?" → safe actions on Windows, fully offline | [`voice_controller/`](voice_controller), [`tests/`](tests) |
+| **Live web demo** | the same planner (`rules.py`, `workflow.py`) running in the browser via Pyodide (Python on WebAssembly), with yes / no / change answers | [`docs/`](docs) (GitHub Pages), built by [`scripts/build_site.py`](scripts/build_site.py) |
+| **Voice-to-action for games** | the same idea for Clash Royale: a Windows app (`run.bat`, offline speech + phone mirror), an **Android app** that needs no laptop, a web demo with a **phone mic over QR**, and an optional **AI mode** that plays Training Camp by itself | [`games/clash-royale/`](games/clash-royale) |
+
+How it meets the brief (offline voice-to-action): **speech recognised offline** (faster-whisper / Vosk / Windows SAPI) ·
+**task → workflow** (rule planner < 1 ms, local LLM for the rest) · **user confirms before anything runs** ·
+**safe execution** (second confirmation for risky actions, offline socket guard) · **accessible** (voice-only use,
+spoken replies, high contrast, text size, keyboard; WCAG 2.2 AA, see [ACCESSIBILITY.md](ACCESSIBILITY.md)) ·
+**tested** (193 tests: `python -m pytest -q`).
+
 ```
 You:        tell arjun that the lab got moved to 3pm
 Assistant:  Here is the workflow, 1 step: write a new message draft to Arjun saying
@@ -255,15 +276,21 @@ python -m voice_controller --gui --high-contrast --text-scale 1.4
 ```powershell
 python -m pytest -q
 ```
-161 tests. They cover the full student scenario end-to-end on a real .docx (dry-run), unpunctuated STT
-output, confirmation gates (yes/no), the offline socket guard, and accessibility
+193 tests. They cover the full student scenario end-to-end on a real .docx (dry-run), unpunctuated STT
+output, confirmation gates (yes/no), the offline socket guard, accessibility
 (`tests/test_accessibility.py`: WCAG contrast of both palettes, high-contrast setting, text scaling on a live Tk
-window, keyboard shortcuts and focus ring).
+window, keyboard shortcuts and focus ring), the live web demo (`tests/test_site.py`: the browser runs the exact
+planner modules of this repo and its example workflows match the current planner), and the game controller's
+spoken-command parser (`tests/test_cr_parser.py`, 21 commands incl. "fireball on the enemy center tower").
 
 ## Deploy
 
 This is a desktop agent, so it is deployed as a **standalone app** that runs on the user's machine,
-not as a server.
+not as a server. Three deployments:
+- **Live web demo** (GitHub Pages, `docs/`): the planner runs in the browser, nothing to install.
+  `python scripts/build_site.py` rebuilds it from the real code.
+- **Android app**: `CRVoice.apk` in the [latest release](https://github.com/keishore206/offline-voice-controller/releases/latest).
+- **Windows app**: the zip below.
 
 ```powershell
 .\build.ps1      # -> dist\VoiceController\VoiceController.exe + dist\VoiceController-win64.zip
@@ -289,7 +316,11 @@ voice_controller/
   safety.py    spoken-confirmation gate
   screen.py    capture + OCR + fuzzy text finding
   stt.py tts.py privacy.py config.py
-scripts/       download_models.py, make_demo_data.py
+scripts/       download_models.py, make_demo_data.py, build_site.py (GitHub Pages demo)
+docs/          live web demo: index.html (planner in the browser), cr/ (game demo), llms.txt
+games/
+  clash-royale/  voice-to-action for Clash Royale: run.bat desktop app (Python), android/ (Java app + AI mode),
+                 web/ (demo source), docs/architecture/ (slides), README.md
 tests/
 ```
 

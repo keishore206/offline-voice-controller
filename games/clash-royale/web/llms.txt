@@ -1,0 +1,49 @@
+# CR Voice Controller
+
+> Voice-to-Action controller for a Clash Royale-style game. A player says a card and a place ("fireball the enemy
+> centre tower", "giant right bridge") and the card is played there. This site is the web demo with a simulated
+> arena; the real Android app and desktop app are in the GitHub repository.
+
+## Pages
+
+- [Start page](index.html): choose Human or AI agent.
+- [AI agent test page](agent.html): no microphone needed. Send the text a speech recognizer would produce; the page
+  parses it, plays it in a live simulated arena and shows the result as JSON.
+- [Human page / arena](arena.html): laptop arena with a QR code. Scanning it opens the phone mic page, which works
+  on any network (different Wi-Fi or mobile data). The laptop mic (Chrome / Edge) and a typed box also work.
+- [Phone mic](mic.html?room=CODE): the page the QR code opens; tap the mic and speak.
+
+## Testing as an agent
+
+- URL: `agent.html?cmd=fireball%20enemy%20centre&cmd=giant%20right%20bridge` runs each command on load.
+  When done, `<body data-state="done">` is set, the result is in `#result` (JSON) and `#results` (table), and the
+  page title shows "N/M played".
+- Self-test: `agent.html?selftest=1` checks 21 commands against the expected actions (title shows "self-test N/21").
+- Form: type into `#cmd`, click `#run`.
+- JavaScript on agent.html: `await CRVoice.run(text)`, `CRVoice.parse(text)`, `CRVoice.state()`, `await CRVoice.selftest()`.
+- Practice mode (default on the agent page, `&practice=0` turns it off): the named card is drawn into the hand and
+  elixir is full, so results do not depend on the random hand.
+
+## Command language
+
+- Card names (deck: giant, musketeer, archers, knight, mini pekka, fireball, arrows, minions; aliases like "mini",
+  "musky", "arrow" work) or a slot ("card two").
+- Places: left / right bridge, left / right, middle, behind king, back left / right, left / right tower,
+  enemy left / right tower, enemy king.
+- "enemy", "their", "opponent", "attack" aim at the enemy side: a spell at the enemy centre / middle hits the enemy
+  king tower; "fireball enemy left" hits the enemy left tower. Troops stay on your side of the river (game rule).
+- Chain with "then" / "and": "minions left bridge then fireball the enemy king". Also: "cancel", "same again", "cycle".
+
+## Expected examples
+
+- "fireball on the enemy center tower" -> FIREBALL @ enemy king
+- "arrows to enemy middle" -> ARROWS @ enemy king
+- "fireball their left tower" -> FIREBALL @ enemy left tower
+- "giant right bridge" -> GIANT @ right bridge
+- "musketeer behind the king" -> MUSKETEER @ behind king
+- "fireball my centre tower" -> FIREBALL @ front king (own side)
+- "hog rider left bridge" -> nothing (not in this deck)
+
+## Source
+
+- https://github.com/keishore206/offline-voice-controller/tree/main/games/clash-royale

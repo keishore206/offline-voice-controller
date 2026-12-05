@@ -10,6 +10,8 @@ dist/
 
 # Downloaded models (hundreds of MB - get them with: python scripts\download_models.py)
 models/
+# ...except the game controller's small noise-filter models (DTLN + Silero VAD, 6 MB, MIT licence)
+!games/clash-royale/models/
 
 # Browser profiles of the assistant's own browser window (cookies, sign-ins)
 browser-profile/

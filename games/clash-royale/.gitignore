@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+
+# downloaded binaries / models (fetched by get_tools.ps1 and video/get_assets.ps1)
+tools/
+video/models/
+video/fonts/
+
+# runtime / generated files
+voice_log.txt
+crash_log.txt
+grammar.txt
+voice_cache/
+video/voice_cache/
+video/grammar_demo.txt
+video/subs.ass
+video/filter.txt
+
+# recordings and QA output
+video/rec*/
+video/probe/
+video/qa/
+video/*.mp4
+*.wav
+device.json
+
+# AI noise filter test output
+tests/noise_out/
+phone_room.txt
+ui/phone_room.js

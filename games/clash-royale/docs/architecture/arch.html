@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Architecture Slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2b2722;--sand:#f1d38c;--cream:#fdf6e0;--gold:#f8b51e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1600px;height:935px;overflow:hidden}
+  body{position:relative;font-family:Montserrat,"Segoe UI",sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,#f6dc98 0%,#efcd80 55%,#e8c072 100%)}
+  #poly{position:absolute;inset:0;z-index:0}
+  .brand{position:absolute;left:46px;top:26px;z-index:2}
+  .brand b{display:block;font-weight:900;font-size:31px;letter-spacing:.07em}
+  .brand span{display:block;margin-top:6px;font-weight:800;font-size:15.5px;letter-spacing:.12em;color:#4a3f33}
+  .pill{position:absolute;right:46px;top:30px;z-index:2;background:var(--ink);color:var(--gold);font-weight:900;font-size:21px;
+    letter-spacing:.06em;padding:13px 30px;border-radius:30px}
+  .titlebar{position:absolute;left:46px;right:46px;top:104px;height:104px;background:var(--ink);z-index:2;display:flex;align-items:center;padding-left:40px}
+  .titlebar h1{font-weight:900;font-size:56px;letter-spacing:.015em;color:#fff4dc}
+  .titlebar h1 em{font-style:normal;color:var(--gold)}
+  .panel{position:absolute;left:46px;top:236px;width:1090px;height:614px;background:var(--cream);border:5px solid var(--ink);
+    border-radius:30px;box-shadow:0 9px 0 var(--ink);z-index:1}
+  .phead{position:absolute;left:28px;top:18px;font-weight:800;font-size:19.5px;letter-spacing:.08em}
+  .box{position:absolute;border:4.5px solid var(--ink);border-radius:17px;box-shadow:7px 7px 0 #3d3226;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;text-align:center;padding:6px 12px;color:#fff;z-index:3}
+  .box b{font-weight:800;font-size:19.5px;line-height:1.15}
+  .box span{margin-top:5px;font-weight:600;font-size:14px;line-height:1.28;opacity:.97}
+  .box.dark{color:var(--ink)}
+  .y{background:#fbb928}.bl{background:#3f6fd0}.pu{background:#7b3fa8}.or{background:#e5761c}.rd{background:#d33c2d}
+  .gr{background:#3b9b42}.te{background:#1d8f8a}.pk{background:#c2427a}.st{background:#5c544b}
+  .sub3{position:absolute;border:3.5px solid var(--ink);border-radius:13px;padding:8px 10px;color:#fff;z-index:4;text-align:left}
+  .sub3 b{display:block;font-weight:900;font-size:16px;letter-spacing:.04em}
+  .sub3 span{display:block;margin-top:4px;font-weight:600;font-size:13px;line-height:1.28}
+  .tlabel{position:absolute;font-weight:800;font-size:15.5px;letter-spacing:.08em;z-index:3}
+  .tile{position:absolute;background:#f9e3ad;border:4px solid var(--ink);border-radius:13px;text-align:center;z-index:3;
+    display:flex;flex-direction:column;justify-content:center;box-shadow:5px 5px 0 #3d3226}
+  .tile b{font-weight:800;font-size:22px}
+  .tile span{margin-top:3px;font-weight:600;font-size:12.5px;line-height:1.2;padding:0 6px}
+  .gloss{position:absolute;left:24px;right:20px;font-size:11.9px;line-height:1.45;font-weight:600;color:#3d3226;z-index:3}
+  .gloss b{font-weight:900;color:var(--ink)}
+  .gloss i{font-style:normal;color:#9a6a12;font-weight:800}
+  .alabel{position:absolute;font-weight:800;font-size:14px;letter-spacing:.04em;z-index:5;background:var(--cream);padding:0 6px;border-radius:6px;white-space:nowrap}
+  .alabel.out{background:none;text-align:center;line-height:1.2;white-space:normal}
+  .alabel.out small{display:block;font-weight:700;font-size:12px;letter-spacing:.02em;color:#3d3226;margin-top:2px}
+  .phonecol{position:absolute;left:1240px;top:236px;width:292px;text-align:center;z-index:2}
+  .phonecol h3{font-weight:900;font-size:18.5px;letter-spacing:.1em;margin-bottom:12px}
+  .phone{margin:0 auto;width:226px;border:11px solid #1f1b17;border-radius:30px;overflow:hidden;box-shadow:0 8px 0 #1f1b17;background:#000;position:relative}
+  .phone img{display:block;width:100%}
+  .phone.glow::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 5px #ffc23a,inset 0 0 26px rgba(255,170,30,.9)}
+  .phonecap{margin-top:12px;font-weight:700;font-size:13px;line-height:1.35;color:#3d3226}
+  #wires{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .castle{position:absolute;left:0;right:0;bottom:0;height:72px;z-index:1}
+</style>
+</head>
+<body>
+<svg id="poly" viewBox="0 0 1600 935" preserveAspectRatio="none" aria-hidden="true">
+  <polygon points="0,0 380,0 140,260" fill="#fff" opacity=".12"/>
+  <polygon points="1600,40 1600,420 1250,180" fill="#fff" opacity=".10"/>
+  <polygon points="980,0 1350,0 1170,150" fill="#a8741c" opacity=".07"/>
+  <polygon points="0,520 220,935 0,935" fill="#a8741c" opacity=".08"/>
+  <polygon points="1600,600 1380,935 1600,935" fill="#fff" opacity=".10"/>
+  <polygon points="520,935 900,700 1100,935" fill="#a8741c" opacity=".06"/>
+</svg>
+<div class="brand"><b>CLASH OF COMMITS</b><span>24H HACKATHON · ₹1,00,000 PRIZE</span></div>
+<div class="pill" id="pill"></div>
+<div class="titlebar"><h1 id="title"></h1></div>
+<div class="panel" id="panel"><div class="phead" id="phead"></div></div>
+<div class="phonecol" id="phonecol"></div>
+<svg id="wires" viewBox="0 0 1600 935"><defs>
+  <marker id="ah" markerWidth="10" markerHeight="10" refX="7.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#2b2722"/></marker></defs></svg>
+<svg class="castle" viewBox="0 0 1600 72" preserveAspectRatio="none" aria-hidden="true">
+  <path id="crenel" fill="#2b2722"/><rect x="0" y="52" width="1600" height="20" fill="#1f1b17"/><rect x="0" y="50" width="1600" height="2" fill="#4a4036"/>
+</svg>
+
+<script>
+"use strict";
+// battlements along the bottom
+(function () { let d = "M0,72 L0,22 "; for (let x = 0; x < 1600; x += 64) d += `L${x},22 L${x},6 L${x + 34},6 L${x + 34},22 `; d += "L1600,22 L1600,72 Z"; document.getElementById("crenel").setAttribute("d", d); })();
+
+const PX = 46 + 5, PY = 236 + 5;          // panel inner origin (page coords)
+const W = 232, H = 90, X = [24, 292, 560, 828], R1 = 58, R2 = 190, R3 = 322, WIDE = 768;
+
+const SLIDES = {
+  1: {
+    pill: "ARCH 1 / 3", title: 'HOW <em>RUN.BAT</em> WORKS',
+    head: "WINDOWS LAPTOP · PYTHON · RUNS OFFLINE (PHONE MIC IS OPTIONAL)",
+    boxes: [
+      ["b0", X[0], R1, W, H, "y dark", "0  run.bat", "starts main.py · also cal · learn · test · pair · wifi"],
+      ["b1", X[1], R1, W, H, "te", "1  Phone link", "ADB over USB / Wi-Fi + scrcpy screen mirror"],
+      ["b2", X[2], R1, W, H, "pk", "2  Phone mic (QR)", "phone browser speech → HTTPS relay → laptop"],
+      ["b3", X[3], R1, W, H, "st", "3  Calibration", "calibration.json · 8 learned card images"],
+      ["b4", X[0], R2, W, H, "y dark", "4  Voice callout", "laptop mic → DTLN denoise + Silero VAD gate"],
+      ["b5", X[1], R2, W, H, "bl", "5  Offline ASR", "Windows SAPI · grammar = deck cards × spots"],
+      ["b6", X[2], R2, W, H, "pu", "6  Command parser", "rules + fuzzy match → (card, spot)"],
+      ["b7", X[3], R2, W, H, "or", "7  Executor", "pick slot · wait elixir · tap · verify"],
+      ["b8", X[0], R3, WIDE, H,"rd", "Command-center window (pywebview / WebView2)", "heard text · parsed command · hand · elixir · reaction ms · action log · QR code for the phone mic"],
+      ["b9", X[3], R3, W, H, "bl", "8  Game vision", "scrcpy frame 25 fps · OpenCV hand + elixir"],
+    ],
+    wires: [
+      ["b0", "r", "b1", "l"], ["b4", "r", "b5", "l"], ["b5", "r", "b6", "l"], ["b6", "r", "b7", "l"],
+      ["b2", "b", "b6", "t", "phone text"], ["b3", "b", "b7", "t", "slots + spots"], ["b6", "b", "b8", "t", "heard command", "down"],
+      ["b9", "t", "b7", "b", "hand + elixir"], ["b9", "l", "b8", "r"],
+    ],
+    tiles: [["180 ms", "end-of-speech wait"], ["~60 ms", "offline ASR decode"], ["<1 ms", "parse command"],
+      ["~110 ms", "command → tap (avg)"], ["2.3 ms", "denoise / 8 ms audio"], ["25 fps", "vision refresh"]],
+    gloss: [["ADB", "Android Debug Bridge"], ["scrcpy", "screen copy (open-source phone mirroring tool)"], ["QR", "Quick Response code"],
+      ["HTTPS", "HyperText Transfer Protocol Secure"], ["DTLN", "Dual-signal Transformation LSTM Network"], ["LSTM", "Long Short-Term Memory"],
+      ["VAD", "Voice Activity Detection"], ["ASR", "Automatic Speech Recognition"], ["SAPI", "Speech Application Programming Interface"],
+      ["OpenCV", "Open Source Computer Vision Library"], ["USB", "Universal Serial Bus"], ["fps", "frames per second"], ["ms", "milliseconds"]],
+    phone: { img: "phone_battle.png", title: "ANDROID PHONE", cap: "the real game, mirrored to the laptop", glow: false },
+    out: [["b7", "TOUCH", "mouse click on the mirror · ADB swipe"], ["b9", "VIDEO", "scrcpy over USB / Wi-Fi", true]],
+  },
+  2: {
+    pill: "ARCH 2 / 3", title: 'VOICE-TO-ACTION <em>ANDROID APP</em>',
+    head: "ANDROID PHONE · JAVA · RUNS 100% ON THE PHONE · NO LAPTOP, NO INTERNET",
+    boxes: [
+      ["b0", X[0], R1, W, H, "y dark", "0  App setup", "Accessibility ON · allow mic · START → screen capture"],
+      ["b1", X[1], R1, W, H, "te", "1  Service", "foreground ControlService keeps mic + capture alive"],
+      ["b2", X[2], R1, W, H, "gr", "2  AI mode", "optional · BattleAI plays by itself (slide 3)"],
+      ["b3", X[3], R1, W, H, "pk", "3  Glow overlay", "GlowView drawn on top of the game"],
+      ["b4", X[0], R2, W, H, "y dark", "4  Voice callout", "phone mic 16 kHz · noise suppressor + AGC"],
+      ["b5", X[1], R2, W, H, "bl", "5  Offline ASR", "Vosk (Kaldi) small English · grammar = deck + places"],
+      ["b6", X[2], R2, W, H, "pu", "6  Command parser", "Java port · rules + fuzzy → (card, spot) · enemy aim"],
+      ["b7", X[3], R2, W, H, "or", "7  Executor", "pick slot · wait elixir · drag the card"],
+      ["b8", X[0], R3, WIDE, H,"rd", "Live feedback (glow border + status pill)", "gold = listening · green = deployed · blue = waiting for elixir · red = error · words heard · reaction ms"],
+      ["b9", X[3], R3, W, H, "bl", "8  Screen vision", "MediaProjection 540 px · NCC hand · elixir colour"],
+    ],
+    wires: [
+      ["b0", "r", "b1", "l"], ["b4", "r", "b5", "l"], ["b5", "r", "b6", "l"], ["b6", "r", "b7", "l"],
+      ["b1", "b", "b5", "t", "mic + capture"], ["b2", "b", "b6", "t", "AI moves"], ["b7", "t", "b3", "b", "flash + ring"],
+      ["b6", "b", "b8", "t", "heard command", "down"], ["b9", "t", "b7", "b", "hand + elixir"], ["b9", "l", "b8", "r"],
+    ],
+    tiles: [["~5 ms", "ASR per 40 ms audio"], ["450 ms", "pause → early final"], ["~40 ms", "hand read per frame"],
+      ["300 ms", "drag gesture"], ["659 ms", "best speech → card"], ["≈1.4 s", "avg speech → card"]],
+    gloss: [["ASR", "Automatic Speech Recognition"], ["Vosk", "offline speech-recognition toolkit"], ["Kaldi", "open-source speech-recognition engine Vosk is built on"],
+      ["AGC", "Automatic Gain Control"], ["NCC", "Normalized Cross-Correlation (template matching)"], ["MediaProjection", "Android screen-capture API"],
+      ["AccessibilityService", "Android API that can perform gestures for the user"], ["API", "Application Programming Interface"],
+      ["APK", "Android Package Kit"], ["kHz", "kilohertz"], ["px", "pixels"], ["ms", "milliseconds"]],
+    phone: { img: "phone_battle.png", title: "SAME PHONE", cap: "game + gold glow border while listening", glow: true },
+    out: [["b7", "DRAG", "AccessibilityService gesture"], ["b9", "SCREEN", "MediaProjection capture", true]],
+  },
+  3: {
+    pill: "ARCH 3 / 3", title: 'AI MODE · <em>HOW IT PLAYS</em>',
+    head: "ANDROID PHONE · PERCEIVE → DECIDE → ACT · 5 DECISIONS PER SECOND",
+    boxes: [
+      ["b0", X[3], R1, W, H, "te", "1  Screen capture", "MediaProjection frame · 540 px · every 160 ms"],
+      ["b1", X[2], R1, W, H, "rd", "2  Troop detector", "HSV colour on health bars: red = enemy · blue = yours"],
+      ["b2", X[1], R1, W, H, "bl", "3  Hand + elixir", "NCC card templates · remembers greyed cards"],
+      ["b3", X[0], R1, W, H, "pu", "4  Battle memory", "last 0.7 s merged · lane threats · push timers"],
+      ["b7", X[3], R2, W, H, "or", "6  Act", "Accessibility drag · touch lock shared with voice"],
+      ["b8", X[0], R3, WIDE, H,"st", "Safety guard", "plays only inside a battle you started · never taps menus or starts a match · stops when the battle ends · Training Camp / friendly only"],
+      ["b9", X[3], R3, W, H, "y dark", "7  Live status", "glow + pill: “🤖 defend left: knight” · move log"],
+    ],
+    sub3: [
+      [X[0], R2 - 8, 244, H + 16, "or", "5  DEFEND (first)", "swarm → Arrows · lone tank → Mini P.E.K.K.A in front · else ranged behind the tower"],
+      [X[0] + 262, R2 - 8, 244, H + 16, "rd", "PUNISH", "3+ enemies clumped on their side → Fireball (elixir ≥ 7)"],
+      [X[0] + 524, R2 - 8, 244, H + 16, "gr", "ATTACK", "Giant from the back → support at the bridge → Fireball the tower · no wasted elixir"],
+    ],
+    wires: [
+      ["b0", "l", "b1", "r"], ["b1", "l", "b2", "r"], ["b2", "l", "b3", "r"],
+      ["b3", "b", "p826", "t", "what it sees", "down"], ["b9", "t", "b7", "b", "every move"],
+      ["p826", "r", "b7", "l"],
+    ],
+    tiles: [["2–7 ms", "troop scan / frame"], ["160 ms", "vision loop"], ["200 ms", "decision tick"],
+      ["≥ 0.9 s", "between two cards"], ["15 / 15", "strategy tests pass"], ["8 cards", "deck it knows"]],
+    gloss: [["AI", "Artificial Intelligence"], ["HSV", "Hue · Saturation · Value (colour space)"], ["NCC", "Normalized Cross-Correlation (template matching)"],
+      ["HUD", "Heads-Up Display (masked out)"], ["MediaProjection", "Android screen-capture API"], ["AccessibilityService", "Android API that performs the drag"],
+      ["px", "pixels"], ["ms", "milliseconds"], ["s", "seconds"]],
+    phone: { img: "phone_ai.png", title: "WHAT THE AI SEES", cap: "red rings = enemy troops (Giant + Goblins) · white = lane split · blue line = river", glow: false },
+    out: [["b7", "DRAG", "card to the chosen spot"], ["b0", "SCREEN", "frame every 160 ms", true]],
+  },
+};
+
+const s = SLIDES[+(new URLSearchParams(location.search).get("s") || 1)];
+document.getElementById("pill").textContent = s.pill;
+document.getElementById("title").innerHTML = s.title;
+document.getElementById("phead").textContent = s.head;
+const panel = document.getElementById("panel"), body = document.body;
+const geo = {};
+for (const [id, x, y, w, h, cls, t, sub] of s.boxes) {
+  const d = document.createElement("div");
+  d.className = "box " + cls;
+  Object.assign(d.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+  d.innerHTML = `<b>${t}</b><span>${sub}</span>`;
+  panel.appendChild(d);
+  geo[id] = { x: PX + x, y: PY + y, w, h };
+}
+for (const [x, y, w, h, cls, t, sub] of s.sub3 || []) {
+  const d = document.createElement("div");
+  d.className = "sub3 " + cls;
+  Object.assign(d.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", boxShadow: "6px 6px 0 #3d3226" });
+  d.innerHTML = `<b>${t}</b><span>${sub}</span>`;
+  panel.appendChild(d);
+}
+geo.p826 = { x: PX + X[0], y: PY + R2, w: WIDE, h: H };          // the three strategy boxes as one block
+// latency tiles + acronyms
+const ty = 446, tw = 162, tg = 12;
+const tl = document.createElement("div"); tl.className = "tlabel"; tl.style.left = "24px"; tl.style.top = (ty - 26) + "px";
+tl.textContent = "MEASURED NUMBERS"; panel.appendChild(tl);
+s.tiles.forEach(([b, t], i) => {
+  const d = document.createElement("div"); d.className = "tile";
+  Object.assign(d.style, { left: (24 + i * (tw + tg)) + "px", top: ty + "px", width: tw + "px", height: 64 + "px" });
+  d.innerHTML = `<b>${b}</b><span>${t}</span>`; panel.appendChild(d);
+});
+const g = document.createElement("div"); g.className = "gloss"; g.style.top = "524px";
+g.innerHTML = "<i>ACRONYMS</i> &nbsp;" + s.gloss.map(([a, f]) => `<b>${a}</b> = ${f}`).join(" &nbsp;·&nbsp; ");
+panel.appendChild(g);
+// phone column
+const pc = document.getElementById("phonecol");
+pc.innerHTML = `<h3>${s.phone.title}</h3><div class="phone${s.phone.glow ? " glow" : ""}"><img src="${s.phone.img}" alt=""></div><div class="phonecap">${s.phone.cap}</div>`;
+
+// wires
+const svg = document.getElementById("wires");
+function anchor(id, side) {
+  const b = geo[id];
+  return { l: [b.x, b.y + b.h / 2], r: [b.x + b.w, b.y + b.h / 2], t: [b.x + b.w / 2, b.y], b: [b.x + b.w / 2, b.y + b.h] }[side];
+}
+function line(pts, label, lx) {
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+  p.setAttribute("points", pts.map(q => q.join(",")).join(" "));
+  Object.entries({ fill: "none", stroke: "#2b2722", "stroke-width": 4.5, "marker-end": "url(#ah)", "stroke-linejoin": "round" }).forEach(([k, v]) => p.setAttribute(k, v));
+  svg.appendChild(p);
+  if (label) {
+    const m = pts[Math.floor(pts.length / 2) - (pts.length % 2 ? 0 : 1)], n = pts[Math.floor(pts.length / 2)];
+    const d = document.createElement("div"); d.className = "alabel"; d.textContent = label;
+    const cx = (m[0] + n[0]) / 2, cy = (m[1] + n[1]) / 2;
+    d.style.left = (cx + 12) + "px"; d.style.top = (cy - 11) + "px";
+    body.appendChild(d);
+  }
+}
+for (const [a, as, b, bs, label, mode] of s.wires) {
+  let p = anchor(a, as), q = anchor(b, bs);
+  const gap = 4;
+  if (mode === "down") { line([[p[0], p[1] + gap], [p[0], q[1] - 10]], label); continue; }   // straight down onto a wide box
+  if (as === "r" && bs === "l") line([[p[0] + gap, p[1]], [q[0] - 10, q[1]]], label);
+  else if (as === "l" && bs === "r") line([[p[0] - gap, p[1]], [q[0] + 10, q[1]]], label);
+  else if (as === "b" && bs === "t") {
+    if (Math.abs(p[0] - q[0]) < 2) line([[p[0], p[1] + gap], [q[0], q[1] - 10]], label);
+    else { const my = (p[1] + q[1]) / 2; line([[p[0], p[1] + gap], [p[0], my], [q[0], my], [q[0], q[1] - 10]], label); }
+  } else if (as === "t" && bs === "b") {
+    if (Math.abs(p[0] - q[0]) < 2) line([[p[0], p[1] - gap], [q[0], q[1] + 10]], label);
+    else { const my = (p[1] + q[1]) / 2; line([[p[0], p[1] - gap], [p[0], my], [q[0], my], [q[0], q[1] + 10]], label); }
+  }
+}
+// arrows between the panel and the phone
+const phoneL = 1240 + (292 - 226) / 2 - 2;
+for (const [id, word, small, inward] of s.out) {
+  const b = geo[id], y = b.y + b.h / 2, x0 = PX + 1090 - 2;
+  if (!inward) line([[b.x + b.w + 4, y], [phoneL - 10, y]]);
+  else line([[phoneL - 4, y], [b.x + b.w + 10, y]]);
+  const d = document.createElement("div"); d.className = "alabel out";
+  d.innerHTML = `${word}<small>${small}</small>`;
+  d.style.left = (x0 - 4) + "px"; d.style.top = (y - 74) + "px"; d.style.width = (phoneL - x0 - 6) + "px";
+  body.appendChild(d);
+}
+</script>
+</body>
+</html>

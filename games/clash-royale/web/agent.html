@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CR Voice Agent Test</title>
+<link rel="stylesheet" href="theme.css">
+<meta name="description" content="Test page for AI agents: send the text a player would say (e.g. 'fireball enemy centre'), get the parsed action, the simulated deploy and tower damage back as JSON. No microphone needed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%238c5cff%22 d=%22M13 2 4 14h6l-1 8 9-12h-6z%22/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;color:var(--ink);font:700 14.5px/1.5 var(--body)}
+  body{padding-bottom:220px}
+  a{color:var(--crimson2)}
+  .wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:22px;padding:18px 20px;max-width:1500px;margin:0 auto}
+  @media (max-width:1050px){.wrap{grid-template-columns:minmax(0,1fr)}}
+  header{padding:18px 20px 0;max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+  h1{margin:0;font-size:34px}
+  header nav{font-size:13.5px;color:var(--ink2)}
+  section{padding:14px 16px;margin-bottom:18px}
+  h2{margin:0 0 10px}
+  code,pre{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px}
+  code{background:#f3dfae;border:1.5px solid #c9a663;padding:1px 5px;border-radius:6px;color:var(--ink)}
+  pre{background:#2b2119;color:#ffe9b8;border:3px solid var(--ink);border-radius:12px;padding:10px;overflow:auto;max-height:360px;margin:8px 0 0;
+    white-space:pre-wrap;word-break:break-word;font-weight:600}
+  ol,ul{margin:6px 0;padding-left:20px}
+  form{display:flex;gap:8px}
+  input#cmd{flex:1;min-width:0}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:6px 6px;border-top:2px dashed rgba(90,70,50,.22);vertical-align:top}
+  th{color:var(--ink2);border-top:0;font:400 13px var(--display);letter-spacing:.06em;text-transform:uppercase}
+  .ok{color:var(--leaf2)}.no{color:var(--crimson2)}
+  #summary{margin-top:8px;font-size:15px}
+  .arena{position:sticky;top:12px}
+  .frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:3px solid var(--ink);background:#e9c98a;
+    box-shadow:inset 0 3px 0 rgba(0,0,0,.15)}
+  .frame iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transform-origin:0 0}
+  .note{font-size:13px;color:var(--ink2)}
+  label.tg{display:inline-flex;gap:7px;align-items:flex-start;font-size:13px;color:var(--ink2);margin-top:10px}
+  label.tg input{accent-color:#e8961c;width:17px;height:17px;margin-top:1px}
+</style>
+</head>
+<body class="coc-bg" data-state="loading">
+<a class="skip" href="#cmd">Skip to the command box</a>
+<header>
+  <h1 class="coc-title"><span class="coc-crown"></span> CR Voice · AI agent test page</h1>
+  <nav aria-label="Site"><a href="./">home</a> · <a href="arena.html">human page (voice + phone QR)</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/keishore206/offline-voice-controller/tree/main/games/clash-royale">source</a> · <a href="https://github.com/keishore206/offline-voice-controller/blob/main/games/clash-royale/ACCESSIBILITY.md">accessibility</a></nav>
+</header>
+
+<div class="wrap">
+<main>
+  <section class="coc-panel">
+    <h2><span class="coc-ribbon">WHAT THIS IS</span></h2>
+    <p style="margin:0">A <b>voice-to-action controller</b> for a Clash Royale-style game: a player says a card and a place
+      (<i>“fireball the enemy centre tower”</i>) and the card is played there. Humans use a microphone; on this page an
+      AI agent sends the <b>same text the speech recognizer would produce</b> and gets the result back as JSON.
+      The arena on the right is a simulation of the real phone game (not affiliated with Supercell).</p>
+  </section>
+
+  <section class="coc-panel">
+    <h2><span class="coc-ribbon">TRY A COMMAND</span></h2>
+    <form id="f" action="agent.html" method="get" role="search" aria-label="Run a command">
+      <label class="sr-only" for="cmd">Command, as a player would say it</label>
+      <input id="cmd" class="coc-input" name="cmd" placeholder="fireball on the enemy center tower" autocomplete="off" aria-label="command">
+      <button id="run" class="coc-btn" type="submit">RUN</button>
+    </form>
+    <div class="chips" id="examples"></div>
+    <label class="tg"><input type="checkbox" id="practice" checked> practice mode: the named card is drawn into the hand and elixir is full, so every test is deterministic</label>
+    <div class="btns">
+      <button id="selftest" class="coc-btn small green" type="button">Run self-test (21 commands)</button>
+      <button id="playhand" class="coc-btn small blue" type="button">Play the current hand in the arena</button>
+    </div>
+    <div class="note" id="hand" style="margin-top:8px" aria-live="off">hand: loading arena…</div>
+  </section>
+
+  <section class="coc-panel">
+    <h2><span class="coc-ribbon">RESULT</span></h2>
+    <div id="summary" class="note" role="status" aria-live="polite">No command run yet.</div>
+    <table id="results"><caption class="sr-only">Results of the commands run, newest first</caption><thead><tr><th scope="col">command</th><th scope="col">understood as</th><th scope="col">arena result</th></tr></thead><tbody></tbody></table>
+    <pre id="result" aria-label="last result as JSON">{}</pre>
+  </section>
+
+  <section class="coc-panel">
+    <h2><span class="coc-ribbon">HOW AN AGENT CAN TEST IT</span></h2>
+    <ol>
+      <li><b>Form:</b> type into <code>#cmd</code>, click <code>#run</code>, read <code>#result</code> (JSON) or the <code>#results</code> table.</li>
+      <li><b>URL:</b> <code>agent.html?cmd=fireball%20enemy%20centre&amp;cmd=giant%20right%20bridge</code> runs each command on load.
+        <code>?selftest=1</code> runs the self-test. When finished, <code>&lt;body data-state="done"&gt;</code> is set and the
+        page title shows the score.</li>
+      <li><b>JavaScript:</b> <code>await CRVoice.run("arrows to enemy middle")</code> → result object,
+        <code>CRVoice.parse(text)</code> → actions only, <code>CRVoice.state()</code> → hand, elixir, tower HP,
+        <code>await CRVoice.selftest()</code> → <code>{passed, total, cases}</code>.</li>
+    </ol>
+    <p class="note" style="margin:6px 0 0">A result looks like:</p>
+<pre>{ "command": "fireball enemy centre",
+  "understood": "FIREBALL @ enemy king",
+  "results": [{ "card": "fireball", "place": "enemy king", "status": "DEPLOYED slot 2 3 ms (sim)",
+                "deployed": true, "at": [0.5, 0.115] }],
+  "ok": true,
+  "state": { "hand": [...], "elixir": 6, "towers": { "enemy": { "left": 1400, "king": 1890, "right": 1400 } } } }</pre>
+  </section>
+
+  <section class="coc-panel">
+    <h2><span class="coc-ribbon">EXPECTED BEHAVIOUR (EXAMPLES)</span></h2>
+    <table id="spec"><caption class="sr-only">Example commands and how they are understood</caption><thead><tr><th scope="col">say / send</th><th scope="col">understood as</th></tr></thead><tbody></tbody></table>
+    <p class="note" style="margin:8px 0 0">Places: left / right bridge, left / right, middle, behind king, back left / right,
+      left / right tower, enemy left / right tower, enemy king. Words like <i>enemy, their, opponent, attack</i> aim at the
+      enemy side; a spell at the enemy centre hits the king tower. Troops are kept on your side of the river (the game
+      rule). Several commands can be chained with <i>then / and</i>. Deck: giant, musketeer, archers, knight, mini pekka,
+      fireball, arrows, minions.</p>
+  </section>
+</main>
+
+<aside class="arena" aria-label="Live arena">
+  <section class="coc-panel" style="padding:10px">
+    <h2 style="margin:2px 4px 8px"><span class="coc-ribbon">LIVE ARENA (SIMULATED)</span></h2>
+    <div class="frame" id="frame"><iframe id="sim" src="arena.html?embed=1" title="simulated arena"></iframe></div>
+    <p class="note" style="margin:8px 4px 0">Watch the card land and the enemy tower HP drop. Humans: open the
+      <a href="arena.html">human page</a> and scan its QR code to speak from a phone.</p>
+  </section>
+</aside>
+</div>
+
+<script src="cards.js"></script>
+<script src="parser.js"></script>
+<script>
+"use strict";
+(function () {
+  const $ = id => document.getElementById(id);
+  const P = window.CRParser;
+  const DECK = ["giant", "musketeer", "archers", "knight", "mini pekka", "fireball", "arrows", "minions"];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const short = acts => acts.map(a => a.kind !== "play" ? a.kind : `${a.card || "card " + (a.slot + 1)} @ ${a.pos}`);
+
+  // [command, expected actions]  (checked against the parser - same rules as the phone app and the desktop app)
+  const CASES = [
+    ["giant right bridge", ["giant @ right bridge"]],
+    ["musketeer behind the king", ["musketeer @ behind king"]],
+    ["fireball on the enemy center tower", ["fireball @ enemy king"]],
+    ["fireball enemy centre", ["fireball @ enemy king"]],
+    ["arrows to enemy middle", ["arrows @ enemy king"]],
+    ["fireball their left tower", ["fireball @ enemy left tower"]],
+    ["arrows on enemy right", ["arrows @ enemy right tower"]],
+    ["arrows the opponent", ["arrows @ enemy king"]],
+    ["knight left", ["knight @ left"]],
+    ["mini pekka right bridge", ["mini pekka @ right bridge"]],
+    ["archers in the middle", ["archers @ middle"]],
+    ["drop the mini p.e.k.k.a at the left bridge", ["mini pekka @ left bridge"]],
+    ["minions left bridge then fireball the enemy king", ["minions @ left bridge", "fireball @ enemy king"]],
+    ["knight left then right bridge", ["knight @ left", "knight @ right bridge"]],
+    ["card two behind the king", ["card 2 @ behind king"]],
+    ["fireball my centre tower", ["fireball @ front king"]],
+    ["giant enemy", ["giant @ enemy middle"]],
+    ["musketeer back right", ["musketeer @ back right"]],
+    ["cancel", ["cancel"]],
+    ["same again", ["repeat"]],
+    ["hog rider left bridge", []],
+  ];
+  const EXAMPLES = ["fireball on the enemy center tower", "arrows to enemy middle", "giant right bridge", "musketeer behind the king",
+    "minions left bridge then fireball the enemy king", "knight left"];
+
+  for (const [c, exp] of CASES) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>“${esc(c)}”</td><td>${exp.length ? esc(exp.join("  →  ")) : "<i>nothing - not in this deck</i>"}</td>`;
+    $("spec").tBodies[0].appendChild(tr);
+  }
+  for (const c of EXAMPLES) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "coc-chip chip"; b.textContent = c;
+    b.onclick = () => { $("cmd").value = c; run(c); };
+    $("examples").appendChild(b);
+  }
+
+  /* ---------- the arena iframe (scaled 1600x900 page) ---------- */
+  const frame = $("frame"), ifr = $("sim");
+  const fit = () => { ifr.style.transform = `scale(${frame.clientWidth / 1600})`; };
+  addEventListener("resize", fit); fit();
+  function sim() { try { return ifr.contentWindow && ifr.contentWindow.CRSim; } catch (e) { return null; } }
+  async function ready(ms = 12000) {
+    const t = Date.now();
+    while (!sim() && Date.now() - t < ms) await new Promise(r => setTimeout(r, 100));
+    return sim();
+  }
+  function showHand() {
+    const s = sim(); if (!s) return;
+    const st = s.state();
+    $("hand").innerHTML = `hand: <b>${st.hand.join(", ")}</b> · next ${esc(st.next)} · elixir ${st.elixir} · enemy towers L ${st.towers.enemy.left} / K ${st.towers.enemy.king} / R ${st.towers.enemy.right}`;
+  }
+  setInterval(showHand, 700);
+
+  /* ---------- running commands ---------- */
+  let busy = Promise.resolve();
+  function addRow(r) {
+    const tr = document.createElement("tr");
+    const res = r.results && r.results.length
+      ? r.results.map(x => `<span class="${x.deployed ? "ok" : "no"}">${x.deployed ? "✓" : "✗"} ${esc(x.action)} - ${esc(x.status)}</span>`).join("<br>")
+      : r.executed === false ? "<i>parsed only (arena not loaded)</i>" : `<span class="${r.actions.length ? "ok" : "no"}">${r.actions.length ? "✓ done" : "✗ nothing to play"}</span>`;
+    tr.innerHTML = `<td>“${esc(r.command)}”</td><td>${esc(r.understood)}</td><td>${res}</td>`;
+    $("results").tBodies[0].prepend(tr);
+  }
+  async function runOne(text) {
+    text = String(text || "").trim();
+    const s = await ready();
+    let r;
+    if (s) r = await s.run(text, "🤖 agent", { practice: $("practice").checked });
+    else { const acts = P.parse(text, DECK); r = { command: text, understood: P.describe(acts), actions: acts, results: [], ok: acts.length > 0, executed: false }; }
+    r.actionsShort = short(r.actions);
+    addRow(r);
+    $("result").textContent = JSON.stringify(r, null, 2);
+    showHand();
+    return r;
+  }
+  function run(text) { const p = busy.then(() => runOne(text)); busy = p.catch(() => { }); return p; }
+
+  async function selftest() {
+    const cases = CASES.map(([command, expected]) => {
+      const got = short(P.parse(command, DECK));
+      return { command, expected, got, pass: JSON.stringify(got) === JSON.stringify(expected) };
+    });
+    const passed = cases.filter(c => c.pass).length, out = { passed, total: cases.length, cases };
+    stLine = `Self-test: <span class="${passed === cases.length ? "ok" : "no"}">${passed} / ${cases.length} passed</span>`;
+    stTitle = `self-test ${passed}/${cases.length}`;
+    $("summary").innerHTML = stLine;
+    const tb = $("results").tBodies[0];
+    for (const c of cases.slice().reverse()) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>“${esc(c.command)}”</td><td>${esc(c.got.join("  →  ") || "(nothing)")}</td><td class="${c.pass ? "ok" : "no"}">${c.pass ? "✓ as expected" : "✗ expected " + esc(c.expected.join(" → "))}</td>`;
+      tb.prepend(tr);
+    }
+    $("result").textContent = JSON.stringify(out, null, 2);
+    document.title = `CR Voice Agent Test · ${stTitle}`;
+    return out;
+  }
+  let stLine = "", stTitle = "";
+  async function playHand() {
+    const s = await ready(); if (!s) return [];
+    const out = [];
+    for (const c of s.state().hand.slice()) {
+      const say = P.ctype(c) === "S" ? `${c} on the enemy centre tower` : ["left bridge", "right bridge", "behind the king"][out.length % 3];
+      out.push(await run(P.ctype(c) === "S" ? say : `${c} ${say}`));
+    }
+    summarize(out);
+    return out;
+  }
+  function summarize(rs) {
+    const n = rs.filter(r => r.ok).length;
+    $("summary").innerHTML = (stLine ? stLine + " · " : "") + `${rs.length} command${rs.length > 1 ? "s" : ""}: <span class="${n === rs.length ? "ok" : "no"}">${n} played</span>`;
+    document.title = `CR Voice Agent Test · ${stTitle ? stTitle + " · " : ""}${n}/${rs.length} played`;
+  }
+
+  $("f").onsubmit = async e => { e.preventDefault(); const t = $("cmd").value.trim(); if (!t) return; const r = await run(t); summarize([r]); };
+  $("selftest").onclick = () => selftest();
+  $("playhand").onclick = () => playHand();
+
+  window.CRVoice = {
+    run: t => run(t), parse: t => P.parse(String(t), DECK), describe: t => P.describe(P.parse(String(t), DECK)),
+    state: () => { const s = sim(); return s ? s.state() : null; }, selftest, playHand, cases: CASES,
+  };
+
+  // URL API: ?cmd=...&cmd=...  /  ?selftest=1
+  (async () => {
+    const Q = new URLSearchParams(location.search), cmds = Q.getAll("cmd").filter(c => c.trim());
+    if (Q.has("practice")) $("practice").checked = Q.get("practice") !== "0";
+    await ready();
+    showHand();
+    if (Q.has("selftest")) await selftest();
+    if (cmds.length) { $("cmd").value = cmds[cmds.length - 1]; const rs = []; for (const c of cmds) rs.push(await run(c)); summarize(rs); if (rs.length > 1) $("result").textContent = JSON.stringify(rs, null, 2); }
+    document.body.dataset.state = "done";
+  })();
+})();
+</script>
+</body>
+</html>

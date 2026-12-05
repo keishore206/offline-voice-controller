@@ -1,0 +1,88 @@
+/* "Clash of Commits" theme: warm sand + parchment, chunky ink lettering, gold / crimson banners, stone and wood.
+   Original artwork (CSS + inline SVG) - no game assets. Shared by index, mic, agent and the arena page. */
+@import url("vendor/lilita-font.css");
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap");
+
+:root{
+  --sand:#f6e2ae; --sand2:#eccb82; --sand3:#dcae5c;
+  --parch:#fff6dc; --parch2:#f8e6b8;
+  --ink:#2b2119; --ink2:#5a4632; --ink3:#8a7458;
+  --gold:#ffc23a; --gold2:#e8961c; --gold3:#a8620c;
+  --crimson:#d23b2f; --crimson2:#8e1d16;
+  --royal:#2f6fd6; --royal2:#1d4596;
+  --leaf:#4aa63f; --leaf2:#2c6e25;
+  --stone:#9a9184; --stone2:#6b6257;
+  --wood:#9a6435; --wood2:#5f3a1c;
+  --violet:#7d43c9;
+  --display:"Lilita One","Arial Black","Segoe UI Black",Impact,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+
+/* ---------- backdrop: sun rays + low-poly hills + castle silhouette ---------- */
+.coc-bg{
+  background-color:var(--sand);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 260' preserveAspectRatio='none'><polygon fill='%23e3b768' points='0,260 0,150 120,90 230,140 340,70 470,130 560,95 700,150 820,80 950,140 1060,60 1190,130 1300,90 1420,150 1520,100 1600,130 1600,260'/><polygon fill='%23d3a052' points='0,260 0,190 160,130 300,185 420,140 560,195 690,150 830,200 980,150 1120,195 1250,140 1400,190 1600,150 1600,260'/><polygon fill='%23c38b42' points='0,260 0,225 200,195 380,230 560,200 760,235 940,205 1140,235 1340,200 1600,230 1600,260'/></svg>"),
+    repeating-conic-gradient(from -90deg at 50% -8%, rgba(255,255,255,.20) 0deg 5deg, rgba(255,255,255,0) 5deg 13deg),
+    radial-gradient(120% 80% at 50% -10%, #fff8df 0%, #fbe7b4 35%, #f1cf86 70%, #e5b768 100%);
+  background-repeat:no-repeat;
+  background-size:100% 230px, 100% 100%, 100% 100%;
+  background-position:bottom center, center, center;
+  background-attachment:fixed;
+}
+
+/* ---------- type ---------- */
+.coc-title{font-family:var(--display);font-weight:400;color:var(--ink);letter-spacing:.01em;line-height:1;
+  text-shadow:0 3px 0 #fff3c9,0 6px 0 rgba(90,60,20,.25)}
+.coc-sub{font-family:var(--body);color:var(--ink2);font-weight:700}
+.coc-label{font-family:var(--display);font-weight:400;letter-spacing:.06em;color:var(--ink2);text-transform:uppercase}
+
+/* ---------- panels ---------- */
+.coc-panel{background:linear-gradient(180deg,var(--parch),var(--parch2));border:3px solid var(--ink);border-radius:18px;
+  box-shadow:0 6px 0 rgba(43,33,25,.85),0 14px 28px rgba(90,60,20,.25),inset 0 2px 0 #fff;color:var(--ink)}
+.coc-ribbon{display:inline-block;font-family:var(--display);color:#fff;font-size:15px;letter-spacing:.06em;padding:6px 16px 7px;
+  background:linear-gradient(180deg,#d9473a,#c62828 55%,var(--crimson2));background-color:#c62828;border:3px solid var(--ink);border-radius:10px;
+  box-shadow:0 3px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+
+/* ---------- accessibility basics ---------- */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:10px;z-index:1000;padding:10px 16px;border-radius:10px;background:var(--ink);color:#fff;
+  font:800 15px var(--body);text-decoration:none}
+.skip:focus{left:10px}
+:focus-visible{outline:3px solid #1d4596!important;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (forced-colors:active){.coc-btn,.coc-chip,.coc-panel,.coc-input{border:2px solid CanvasText}}
+
+/* ---------- chunky game buttons (text contrast >= 4.5:1, WCAG AA) ---------- */
+.coc-btn{font-family:var(--display);font-size:18px;letter-spacing:.02em;color:var(--ink);cursor:pointer;
+  padding:11px 20px 12px;border:3px solid var(--ink);border-radius:14px;
+  background:linear-gradient(180deg,#ffd75e 0%,var(--gold) 45%,var(--gold2) 100%);background-color:var(--gold);
+  box-shadow:0 5px 0 var(--ink),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12);
+  text-shadow:0 1px 0 rgba(255,255,255,.45);transition:transform .08s,box-shadow .08s;text-decoration:none;display:inline-flex;
+  align-items:center;justify-content:center;gap:8px}
+.coc-btn:hover{filter:brightness(1.05)}
+.coc-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 3px 0 rgba(255,255,255,.4)}
+.coc-btn.blue{color:#fff;background:linear-gradient(180deg,#4a86e8 0%,#2f6fd6 50%,#1d4596 100%);background-color:#2f6fd6;text-shadow:0 2px 0 rgba(0,20,70,.6)}
+.coc-btn.red{color:#fff;background:linear-gradient(180deg,#e5533f 0%,#c62828 50%,#8e1d16 100%);background-color:#c62828;text-shadow:0 2px 0 rgba(70,0,0,.6)}
+.coc-btn.green{color:#fff;background:linear-gradient(180deg,#43a047 0%,#2e7d32 50%,#1b5e20 100%);background-color:#2e7d32;text-shadow:0 2px 0 rgba(10,50,0,.6)}
+.coc-btn.stone{color:#fff;background:linear-gradient(180deg,#8a8174 0%,#6b6257 50%,#4e473f 100%);background-color:#6b6257;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.coc-btn.small{font-size:14px;padding:6px 12px 7px;border-width:2.5px;border-radius:11px;box-shadow:0 3px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.5)}
+.coc-btn.small:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+
+/* ---------- inputs + chips ---------- */
+.coc-input{font-family:var(--body);font-weight:700;font-size:15px;color:var(--ink);background:#fffdf3;border:3px solid var(--ink);
+  border-radius:12px;padding:10px 12px;outline:none;box-shadow:inset 0 3px 0 rgba(90,60,20,.12)}
+.coc-input::placeholder{color:#7a6448}
+.coc-input:focus{border-color:var(--gold3);box-shadow:inset 0 3px 0 rgba(90,60,20,.12),0 0 0 4px rgba(255,194,58,.45)}
+.coc-chip{font-family:var(--body);font-weight:800;font-size:13.5px;color:var(--ink);cursor:pointer;padding:7px 11px;border-radius:11px;
+  background:#fffaf0;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.coc-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.coc-chip.sel{background:linear-gradient(180deg,#ffe28a,var(--gold));box-shadow:0 3px 0 var(--ink),0 0 0 3px rgba(255,194,58,.5)}
+.coc-chip.spell{background:#ffe6cf}
+.coc-chip.enemy{background:#ffd9d2}
+
+/* little crown used in headers */
+.coc-crown{display:inline-block;width:1em;height:.8em;vertical-align:-.05em;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'><path d='M2 20 L4 6 L10 12 L15 2 L20 12 L26 6 L28 20 Z' fill='%23ffc23a' stroke='%232b2119' stroke-width='2.4' stroke-linejoin='round'/><rect x='2' y='19' width='26' height='4' rx='1.5' fill='%23e8961c' stroke='%232b2119' stroke-width='2.2'/></svg>") center/contain no-repeat}

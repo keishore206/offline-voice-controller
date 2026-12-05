@@ -31,6 +31,14 @@ and how it is tested.
 - that `gui.py` contains no hard-coded font (so zoom reaches all text), that every main button has an underlined
   Alt shortcut, that the zoom / answer keys are bound, the focus ring is styled and the status goes to the title.
 
+## Web demo and game controller
+- The live demo ([docs/index.html](docs/index.html)) and the Clash Royale pages ([docs/cr/](docs/cr)) use landmarks,
+  one `h1`, a skip link, labelled inputs, live regions for the workflow and results, visible focus, WCAG AA text
+  contrast and `prefers-reduced-motion`. **axe-core 4.10** (WCAG 2.0 / 2.1 / 2.2 A + AA + best practices) reports
+  **0 violations** on all 6 pages (demo on desktop and phone, game start page, arena, phone mic, agent page).
+- Every page works without a microphone (typed tasks, tap buttons) and without a mouse (keyboard, `M` toggles the
+  mic in the arena). Details for the game controller: [games/clash-royale/ACCESSIBILITY.md](games/clash-royale/ACCESSIBILITY.md).
+
 ## Known limits
 - Tk widgets expose little to screen readers. The assistant works around it by speaking everything itself and by
   putting the status in the window title; a full UI Automation provider is not implemented.

@@ -1,0 +1,8 @@
+.gradle/
+build/
+app/build/
+local.properties
+# downloaded by prepare_assets.py (~40 MB)
+app/src/main/assets/model/
+_model_tmp/
+*.apk

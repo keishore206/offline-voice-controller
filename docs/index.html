@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline Voice-to-Action System Controller</title>
+<meta name="description" content="Speak or type a task: it becomes a workflow, is read back, and runs only after you say yes. Offline voice assistant for Windows, plus voice-to-action for Clash Royale (desktop, Android app, web). Live demo runs the real planner in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 24%22%3E%3Cpath d=%22M2 20 L4 6 L10 12 L15 2 L20 12 L26 6 L28 20 Z%22 fill=%22%23ffc23a%22 stroke=%22%232b2119%22 stroke-width=%222.4%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="cr/theme.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:var(--body);font-weight:700;color:var(--ink);padding:26px 16px 230px}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .crest{width:74px;height:74px;filter:drop-shadow(0 5px 0 rgba(43,33,25,.35))}
+  h1{margin:12px 0 0;font-size:clamp(30px,5.4vw,58px)}
+  .sub{margin:12px auto 22px;max-width:720px;font-size:17px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px}
+  @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+  section{padding:16px 18px;margin-bottom:22px}
+  h2{margin:0 0 12px}
+  .engine{font-size:13px;color:var(--ink2);margin:0 0 10px}
+  .engine b{color:var(--leaf2)}
+  form.task{display:flex;gap:8px;flex-wrap:wrap}
+  form.task input{flex:1 1 260px;min-width:0}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  ol.steps{margin:6px 0 0;padding-left:24px;font-size:15.5px;line-height:1.5}
+  ol.steps li{margin:4px 0}
+  ol.steps li.done::marker{color:var(--leaf2)}
+  ol.steps li.done{color:var(--leaf2)}
+  .ask{margin-top:14px;padding:12px;border:3px dashed rgba(43,33,25,.35);border-radius:14px}
+  .ask p{margin:0 0 10px;font:400 20px var(--display)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row form{display:flex;gap:8px;flex:1 1 260px}
+  .row form input{flex:1;min-width:0}
+  #status{min-height:1.4em;margin:12px 0 0;font-size:15px}
+  .ok{color:var(--leaf2)}.no{color:var(--crimson2)}
+  details{margin-top:10px;font-size:13px}
+  pre{background:#2b2119;color:#ffe9b8;border:3px solid var(--ink);border-radius:12px;padding:10px;overflow:auto;max-height:260px;white-space:pre-wrap;word-break:break-word;font:600 12.5px Consolas,monospace}
+  .pipe{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .pipe li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:14.5px}
+  .pipe .n{width:34px;height:34px;border-radius:10px;border:3px solid var(--ink);display:grid;place-items:center;font:400 17px var(--display);color:#fff;box-shadow:0 3px 0 var(--ink)}
+  .pipe b{display:block;font:400 17px var(--display);letter-spacing:.02em}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media (max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}}
+  .card{display:flex;flex-direction:column;gap:6px;padding:12px;border:3px solid var(--ink);border-radius:14px;background:#fffdf3;box-shadow:0 4px 0 var(--ink);text-decoration:none;color:var(--ink)}
+  .card b{font:400 18px var(--display)}
+  .card span{font-size:13.5px;color:var(--ink2)}
+  footer{text-align:center;font-size:13.5px;color:var(--ink2);margin-top:6px}
+  footer a,section a{color:var(--crimson2)}
+  .lbl{display:block;font-size:13.5px;margin:0 0 6px;color:var(--ink2)}
+</style>
+</head>
+<body class="coc-bg" data-state="loading">
+<a class="skip" href="#task">Skip to the task box</a>
+<div class="wrap">
+<header>
+  <svg class="crest" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <path d="M50 4 L90 18 L86 58 Q80 82 50 96 Q20 82 14 58 L10 18 Z" fill="#d23b2f" stroke="#2b2119" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M50 12 L82 23 L79 56 Q74 76 50 88 Q26 76 21 56 L18 23 Z" fill="#e85a45"/>
+    <path d="M30 44 L34 26 L42 34 L50 20 L58 34 L66 26 L70 44 Z" fill="#ffc23a" stroke="#2b2119" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M55 46 L41 66 L50 66 L46 82 L61 60 L52 60 Z" fill="#fff6dc" stroke="#2b2119" stroke-width="3.5" stroke-linejoin="round"/>
+  </svg>
+  <span class="coc-ribbon" style="margin-top:8px">CLASH OF COMMITS · PS-AI-01</span>
+  <h1 class="coc-title">Offline Voice-to-Action System Controller</h1>
+  <p class="sub coc-sub">Speak or type a task in plain English. It becomes a <b>workflow</b>, is read back to you, and runs <b>only after you say yes</b>. On the laptop everything runs offline: speech, planning, voice replies and actions.</p>
+</header>
+
+<main id="main" class="grid">
+  <div>
+    <section class="coc-panel" aria-labelledby="tryh">
+      <h2 id="tryh"><span class="coc-ribbon">TRY THE REAL PLANNER</span></h2>
+      <p class="engine" id="engine" role="status" aria-live="polite">Loading the planner (voice_controller/rules.py) into your browser…</p>
+      <form class="task" id="taskf">
+        <label class="sr-only" for="task">Task, as you would say it</label>
+        <input id="task" class="coc-input" autocomplete="off" placeholder="tell arjun that the lab got moved to 3pm">
+        <button class="coc-btn blue small" id="mic" type="button" aria-pressed="false" aria-label="Speak the task (browser speech recognition)">🎤 Speak</button>
+        <button class="coc-btn small" id="plan" type="submit">PLAN IT</button>
+      </form>
+      <div class="chips" id="examples" role="group" aria-label="Example tasks"></div>
+    </section>
+
+    <section class="coc-panel" aria-labelledby="wfh">
+      <h2 id="wfh"><span class="coc-ribbon">WORKFLOW</span></h2>
+      <p id="wfhead" aria-live="polite">Tell me a task. I'll show the steps here before doing anything.</p>
+      <ol class="steps" id="steps"></ol>
+      <div class="ask" id="ask" hidden>
+        <p>Is this workflow correct?</p>
+        <div class="row">
+          <button class="coc-btn green small" id="yes" type="button">✔ YES, GO AHEAD</button>
+          <button class="coc-btn red small" id="no" type="button">✖ NO, CANCEL</button>
+          <form id="changef">
+            <label class="sr-only" for="change">Change the workflow</label>
+            <input id="change" class="coc-input" autocomplete="off" placeholder="send it to priya instead">
+            <button class="coc-btn stone small" type="submit">CHANGE</button>
+          </form>
+        </div>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <details><summary>Result as JSON (for testing)</summary><pre id="result" aria-label="last result as JSON">{}</pre></details>
+    </section>
+  </div>
+
+  <div>
+    <section class="coc-panel" aria-labelledby="howh">
+      <h2 id="howh"><span class="coc-ribbon">HOW IT WORKS</span></h2>
+      <ol class="pipe">
+        <li><span class="n" style="background:#e8961c" aria-hidden="true">1</span><span><b>Listen, offline</b>Push-to-talk, hotkey or wake word. Speech to text with faster-whisper or Vosk, on the CPU.</span></li>
+        <li><span class="n" style="background:#2f6fd6" aria-hidden="true">2</span><span><b>Plan</b>A rule planner (this demo, under 1 ms) handles common phrasings; a local AI model (Llama 3.2 via Ollama, localhost only) handles the rest.</span></li>
+        <li><span class="n" style="background:#7d43c9" aria-hidden="true">3</span><span><b>Confirm</b>The workflow is shown and read aloud: "Is this workflow correct?" Yes / no / "change 3pm to 4pm".</span></li>
+        <li><span class="n" style="background:#c62828" aria-hidden="true">4</span><span><b>Safety gate</b>Send, delete, pay or submit is asked a second time; silence or "wait" cancels; a screen corner aborts any mouse movement.</span></li>
+        <li><span class="n" style="background:#2e7d32" aria-hidden="true">5</span><span><b>Act</b>Files, Word / Excel tables, mail drafts, apps, keys, clicks found by on-screen text recognition.</span></li>
+      </ol>
+      <p style="margin:12px 0 0;font-size:13.5px">Privacy: the desktop process can only connect to <code>127.0.0.1</code>; any other connection is blocked, and a test checks it. In this browser demo, the planner runs locally in WebAssembly and no task text is sent anywhere.</p>
+    </section>
+
+    <section class="coc-panel" aria-labelledby="moreh">
+      <h2 id="moreh"><span class="coc-ribbon">VOICE-TO-ACTION FOR GAMES</span></h2>
+      <p style="margin:0 0 12px;font-size:14.5px">The same idea in a fast mobile game: <i>"fireball on the enemy center tower"</i> and the card is played. It runs as a Windows app (<code>run.bat</code>), as an Android app that needs no laptop, and as a web demo. An optional AI mode plays Training Camp by itself.</p>
+      <div class="cards">
+        <a class="card" href="cr/"><b>▶ Web demo</b><span>simulated arena · phone mic over QR · agent test page</span></a>
+        <a class="card" href="https://github.com/keishore206/offline-voice-controller/releases/latest/download/CRVoice.apk"><b>⬇ Android app</b><span>CRVoice.apk · offline speech · glowing border · AI mode</span></a>
+        <a class="card" href="https://github.com/keishore206/offline-voice-controller/tree/main/games/clash-royale"><b>⌨ Desktop + source</b><span>run.bat · Python · Android source · architecture slides</span></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <a href="https://github.com/keishore206/offline-voice-controller">Source on GitHub</a> ·
+  <a href="https://github.com/keishore206/offline-voice-controller/blob/main/ACCESSIBILITY.md">Accessibility</a> ·
+  <a href="llms.txt">llms.txt</a> (for AI agents: <code>?task=…</code> plans a task and returns JSON) ·
+  Clash Royale parts are a fan project, not affiliated with Supercell.
+</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+"use strict";
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const MODULES = ["__init__.py", "rules.py", "workflow.py", "safety.py", "config.py"];
+  const GLUE = `
+import sys, json
+sys.path.insert(0, "/app")
+from voice_controller import rules, workflow
+from voice_controller.config import DEFAULTS as CFG
+
+def plan_json(task):
+    steps = rules.plan(task)
+    return json.dumps({"task": task, "steps": [{"tool": n, "args": a} for n, a in steps or []],
+                       "workflow": workflow.describe(steps) if steps else [], "understood": bool(steps)})
+
+def reply_json(answer, task):
+    kind, corr = workflow.classify_reply(answer, CFG)
+    new = None
+    if kind == "change":
+        new = workflow.apply_change(task, corr, rules.plan(task))
+        if new is None and rules.plan(corr):
+            new = corr
+    return json.dumps({"kind": kind, "correction": corr, "new_task": new})
+`;
+  let py = null, examples = [], current = null, engine = "loading";
+
+  /* ---------- the real planner, in the browser (Pyodide = Python compiled to WebAssembly) ---------- */
+  async function boot() {
+    try {
+      examples = await (await fetch("examples.json")).json();
+    } catch (e) { examples = []; }
+    for (const ex of examples) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "coc-chip"; b.textContent = ex.task;
+      b.onclick = () => { $("task").value = ex.task; run(ex.task); };
+      $("examples").appendChild(b);
+    }
+    try {
+      if (typeof loadPyodide !== "function") throw new Error("Pyodide did not load");
+      const p = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+      p.FS.mkdirTree("/app/voice_controller");
+      for (const m of MODULES) p.FS.writeFile("/app/voice_controller/" + m, await (await fetch("py/voice_controller/" + m)).text());
+      // tools.py drives the real PC (mouse, files, apps): the planner only needs its Tool type name
+      p.FS.writeFile("/app/voice_controller/tools.py", "class Tool:\n    pass\n");
+      p.runPython(GLUE);
+      py = p; engine = "pyodide";
+      $("engine").innerHTML = "Planner: <b>voice_controller/rules.py running in your browser</b> (Python via WebAssembly) · nothing is sent anywhere";
+    } catch (e) {
+      engine = "examples";
+      $("engine").textContent = "The live planner could not load here (offline or blocked); the example tasks below show its real output.";
+    }
+    document.body.dataset.engine = engine;
+  }
+
+  function plan(task) {
+    task = String(task || "").trim();
+    if (py) return JSON.parse(py.globals.get("plan_json")(task));
+    const hit = examples.find(e => e.task.toLowerCase() === task.toLowerCase());
+    return hit || { task, steps: [], workflow: [], understood: false };
+  }
+
+  function show(r) {
+    current = r;
+    $("result").textContent = JSON.stringify(r, null, 2);
+    $("steps").innerHTML = "";
+    $("status").textContent = "";
+    if (!r.understood) {
+      $("wfhead").innerHTML = `I couldn't turn “${esc(r.task)}” into steps with the rule planner. On the laptop this goes to the local AI model (Llama 3.2 via Ollama). Try one of the examples.`;
+      $("ask").hidden = true;
+      return r;
+    }
+    $("wfhead").innerHTML = `Here is the workflow, <b>${r.workflow.length} step${r.workflow.length > 1 ? "s" : ""}</b>:`;
+    for (const line of r.workflow) { const li = document.createElement("li"); li.textContent = line; $("steps").appendChild(li); }
+    $("ask").hidden = false;
+    say(`Here is the workflow. ${r.workflow.join(". ")}. Is this workflow correct?`);
+    return r;
+  }
+
+  function run(task) {
+    if (!String(task || "").trim()) return null;
+    return show(plan(task));
+  }
+
+  function say(text) {
+    try { if (window.speechSynthesis && !document.body.dataset.quiet) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } } catch (e) { }
+  }
+
+  async function execute() {
+    if (!current || !current.understood) return;
+    $("ask").hidden = true;
+    $("status").innerHTML = "Okay, starting now…";
+    const items = [...$("steps").children];
+    for (const li of items) {
+      await new Promise(r => setTimeout(r, 650));
+      li.classList.add("done");
+      li.textContent = "✔ " + li.textContent + " (simulated - the desktop app does this for real)";
+    }
+    $("status").innerHTML = `<span class="ok">✔ Done.</span> On your PC each step runs only now, after your “yes”.`;
+    say("Done.");
+  }
+
+  function reply(answer) {
+    if (!current) return null;
+    let r;
+    if (py) r = JSON.parse(py.globals.get("reply_json")(answer, current.task));
+    else r = { kind: /^(yes|ok|sure|go)/i.test(answer) ? "yes" : /^(no|cancel|stop)/i.test(answer) ? "no" : "change", correction: answer, new_task: null };
+    if (r.kind === "yes") execute();
+    else if (r.kind === "no") { $("ask").hidden = true; $("status").innerHTML = `<span class="no">✖ Cancelled.</span> Nothing was done.`; say("Okay, cancelled."); }
+    else if (r.kind === "change") {
+      if (r.new_task) { $("task").value = r.new_task; show(plan(r.new_task)); $("status").textContent = `Okay, I updated the workflow: “${r.new_task}”`; }
+      else { $("status").textContent = "I couldn't apply that change - say the whole task again."; }
+    }
+    $("result").textContent = JSON.stringify({ reply: answer, ...r, workflow: current && current.workflow }, null, 2);
+    return r;
+  }
+
+  /* ---------- controls ---------- */
+  $("taskf").onsubmit = e => { e.preventDefault(); run($("task").value); };
+  $("yes").onclick = () => reply("yes, go ahead");
+  $("no").onclick = () => reply("no");
+  $("changef").onsubmit = e => { e.preventDefault(); const t = $("change").value.trim(); if (t) reply(t); $("change").value = ""; };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $("mic").disabled = true; $("mic").title = "Speech needs Chrome, Edge or Safari - type the task instead"; }
+  $("mic").onclick = () => {
+    if (!SR) return;
+    const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
+    $("mic").setAttribute("aria-pressed", "true"); $("status").textContent = "Listening…";
+    rec.onresult = e => { const t = e.results[0][0].transcript; $("task").value = t; run(t); };
+    rec.onend = () => $("mic").setAttribute("aria-pressed", "false");
+    rec.onerror = () => { $("status").textContent = "Speech recognition is not available - type the task instead."; };
+    try { rec.start(); } catch (e) { }
+  };
+
+  // for AI agents / automated tests: window.VoiceController and ?task=...&reply=...
+  window.VoiceController = { plan: t => show(plan(t)), reply, examples: () => examples, engine: () => engine };
+  boot().then(() => {
+    const Q = new URLSearchParams(location.search);
+    if (Q.has("task")) { document.body.dataset.quiet = "1"; $("task").value = Q.get("task"); run(Q.get("task")); if (Q.has("reply")) reply(Q.get("reply")); }
+    document.body.dataset.state = "done";
+  });
+})();
+</script>
+</body>
+</html>

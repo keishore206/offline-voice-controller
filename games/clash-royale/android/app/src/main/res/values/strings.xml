@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CR Voice</string>
+    <string name="acc_label">CR Voice controller</string>
+    <string name="acc_desc">Plays the card you say: it drags the card from your hand to the spot you named, and lights a glowing border around the screen when it hears and executes a voice command. It only touches the screen after a voice command. It does not read or collect anything from other apps.</string>
+</resources>

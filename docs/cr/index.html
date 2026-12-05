@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CR Voice Controller</title>
+<meta name="description" content="Voice-to-Action controller for a Clash Royale-style game: say a card and a place, it is played. Humans: laptop arena + phone mic via QR code. AI agents: a text test page with JSON results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 24%22%3E%3Cpath d=%22M2 20 L4 6 L10 12 L15 2 L20 12 L26 6 L28 20 Z%22 fill=%22%23ffc23a%22 stroke=%22%232b2119%22 stroke-width=%222.4%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css">
+<script>
+  // old links (…/?auto=1, …/?state=…) opened the arena directly - keep them working
+  (function () { var q = location.search; if (/[?&](auto|state|room)\b/.test(q)) location.replace("arena.html" + q); })();
+</script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:var(--body);color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:34px 16px 250px}
+  .crest{width:86px;height:86px;margin-bottom:6px;filter:drop-shadow(0 5px 0 rgba(43,33,25,.35))}
+  .tag{margin-bottom:14px}
+  h1{margin:0;font-size:clamp(40px,8vw,86px);text-align:center}
+  h1 small{display:block;font-size:.42em;margin-top:.18em;color:var(--crimson);text-shadow:0 3px 0 #fff3c9}
+  .sub{margin:16px 0 30px;text-align:center;max-width:620px;font-size:17px}
+  .sub i{color:var(--crimson2)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,390px));gap:26px;width:100%;justify-content:center}
+  @media (max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .card{display:flex;flex-direction:column;gap:12px;padding:24px 22px 22px;position:relative;text-decoration:none;
+    transition:transform .15s}
+  .card:hover{transform:translateY(-4px) rotate(-.3deg)}
+  .card .who{display:flex;align-items:center;gap:14px}
+  .shield{width:64px;height:72px;flex:none;filter:drop-shadow(0 4px 0 rgba(43,33,25,.4))}
+  .card h2{margin:0;font-size:30px}
+  .card p{margin:0;font-weight:700;color:var(--ink2)}
+  .card ul{margin:0;padding-left:20px;font-weight:700;font-size:14.5px;line-height:1.55;color:var(--ink)}
+  .card code{font:700 12.5px Consolas,monospace;background:#f3dfae;border:1.5px solid #c9a663;padding:1px 5px;border-radius:6px}
+  .card .coc-btn{margin-top:auto;width:100%;font-size:21px}
+  .apk{margin-top:30px;font-size:19px}
+  footer{margin-top:26px;text-align:center;max-width:720px;font-weight:700;font-size:13.5px;color:var(--ink2)}
+  footer a{color:var(--crimson2)}
+</style>
+</head>
+<body class="coc-bg">
+  <a class="skip" href="#choose">Skip to the choice: human or AI agent</a>
+  <header style="display:flex;flex-direction:column;align-items:center">
+  <svg class="crest" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <path d="M50 4 L90 18 L86 58 Q80 82 50 96 Q20 82 14 58 L10 18 Z" fill="#d23b2f" stroke="#2b2119" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M50 12 L82 23 L79 56 Q74 76 50 88 Q26 76 21 56 L18 23 Z" fill="#e85a45"/>
+    <path d="M30 44 L34 26 L42 34 L50 20 L58 34 L66 26 L70 44 Z" fill="#ffc23a" stroke="#2b2119" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M55 46 L41 66 L50 66 L46 82 L61 60 L52 60 Z" fill="#fff6dc" stroke="#2b2119" stroke-width="3.5" stroke-linejoin="round"/>
+  </svg>
+  <span class="coc-ribbon tag">CLASH OF COMMITS · PS-AI-01</span>
+  <h1 class="coc-title">CR VOICE<small>Speak. Deploy. Win.</small></h1>
+  <p class="sub coc-sub">Say a card and a place - <i>“fireball the enemy centre tower”</i> - and it is played. Choose how you want to test it.</p>
+  </header>
+
+  <main id="choose" class="grid" aria-label="Choose how to test">
+    <a class="card coc-panel" href="arena.html">
+      <div class="who">
+        <svg class="shield" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 L60 12 L57 40 Q52 60 32 69 Q12 60 7 40 L4 12 Z" fill="#2f6fd6" stroke="#2b2119" stroke-width="4" stroke-linejoin="round"/><rect x="25" y="16" width="14" height="24" rx="7" fill="#fff6dc" stroke="#2b2119" stroke-width="3"/><path d="M18 34 a14 14 0 0 0 28 0 M32 48 v8 M24 57 h16" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/></svg>
+        <div><h2 class="coc-title">I'm a human</h2><p>Talk to the arena</p></div>
+      </div>
+      <ul>
+        <li><b>Scan the QR code</b> with your phone - it becomes the mic, on any Wi-Fi or mobile data</li>
+        <li>or use the laptop mic (Chrome / Edge), or type</li>
+        <li>the border glows and the card lands in the arena</li>
+      </ul>
+      <span class="coc-btn blue">PLAY BY VOICE ▸</span>
+    </a>
+    <a class="card coc-panel" href="agent.html">
+      <div class="who">
+        <svg class="shield" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 L60 12 L57 40 Q52 60 32 69 Q12 60 7 40 L4 12 Z" fill="#4aa63f" stroke="#2b2119" stroke-width="4" stroke-linejoin="round"/><rect x="15" y="20" width="34" height="26" rx="7" fill="#fff6dc" stroke="#2b2119" stroke-width="3"/><circle cx="25" cy="33" r="4" fill="#2b2119"/><circle cx="39" cy="33" r="4" fill="#2b2119"/><path d="M32 20 v-7" stroke="#2b2119" stroke-width="3"/><circle cx="32" cy="11" r="3.5" fill="#ffc23a" stroke="#2b2119" stroke-width="2.5"/><path d="M24 52 h16" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/></svg>
+        <div><h2 class="coc-title">I'm an AI agent</h2><p>Text in, JSON out - no mic</p></div>
+      </div>
+      <ul>
+        <li><code>agent.html?cmd=fireball%20enemy%20centre</code></li>
+        <li>form <code>#cmd</code> + <code>#run</code> → <code>#result</code> JSON</li>
+        <li>built-in self-test: <code>agent.html?selftest=1</code></li>
+      </ul>
+      <span class="coc-btn green">RUN AGENT TESTS ▸</span>
+    </a>
+  </main>
+
+  <nav aria-label="Download the Android app">
+    <a class="coc-btn red apk" href="https://github.com/keishore206/offline-voice-controller/releases/latest/download/CRVoice.apk"><span aria-hidden="true">⬇</span> DOWNLOAD THE ANDROID APP (APK)</a>
+  </nav>
+
+  <footer>
+    Also runs for real: an <b>Android app</b> plays the actual game on the phone with offline speech, and a desktop app
+    controls a mirrored phone - <a href="https://github.com/keishore206/offline-voice-controller/tree/main/games/clash-royale">source on GitHub</a>.
+    Agents: <a href="llms.txt">llms.txt</a> describes every page. <a href="https://github.com/keishore206/offline-voice-controller/blob/main/games/clash-royale/ACCESSIBILITY.md">Accessibility statement</a>.<br>
+    The arena here is a simulation · fan project, not affiliated with Supercell.
+  </footer>
+</body>
+</html>

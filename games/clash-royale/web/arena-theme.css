@@ -1,0 +1,97 @@
+/* Web arena only: re-skins the desktop command-center UI (ui/neon.html) in the Clash of Commits theme.
+   The neon starfield / orb canvases are hidden; arena-theme.js draws a crest in place of the orb. */
+html{background:var(--sand)!important}
+body{color:var(--ink)!important;font-family:var(--body)!important;font-weight:700}
+#bg,#core,#glow{display:none!important}
+
+/* phone frame -> wooden frame with a gold rim */
+#frame{background:#3a2612!important;border-radius:calc(var(--f)*2)!important;
+  box-shadow:0 0 0 4px var(--ink),0 10px 0 4px rgba(43,33,25,.55),0 22px 40px rgba(90,60,20,.35),inset 0 0 0 6px var(--wood2)!important}
+#frame::before{padding:5px!important;background:linear-gradient(160deg,#ffe28a,#e8961c 35%,#a8620c 60%,#ffd75e 85%,#e8961c)!important}
+#frame::after{inset:-9px!important;border:3px solid rgba(43,33,25,.35)!important;border-radius:calc(var(--f)*2.4)!important}
+#mirrorhint{color:#ffe9b8!important;font-weight:800}
+#mirrorhint b{color:#fff6dc!important;font-family:var(--display);font-weight:400;letter-spacing:.02em}
+#frame .nub{background:linear-gradient(var(--wood),var(--wood2))!important;box-shadow:0 0 0 2px var(--ink)!important}
+
+/* command panel -> parchment board */
+#panel{background:linear-gradient(180deg,#fffbe9,var(--parch2))!important;color:var(--ink)!important;
+  box-shadow:0 0 0 4px var(--ink),0 9px 0 4px rgba(43,33,25,.6),0 26px 44px rgba(90,60,20,.3),inset 0 3px 0 #fff!important}
+#panel::before{display:none!important}
+#badge{border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink)!important}
+#badge svg *{stroke:var(--ink)}
+#status{font-family:var(--display)!important;font-weight:400!important;font-size:2.3em!important;color:var(--ink)!important;
+  text-shadow:0 3px 0 #fff0bd,0 5px 0 rgba(90,60,20,.18)!important}
+#brand{color:var(--ink2)!important;font-family:var(--display);letter-spacing:.03em}
+#brand svg{fill:var(--gold2)}
+#card{background:#fffdf3!important;border:3px solid var(--ink)!important;box-shadow:inset 0 4px 0 rgba(90,60,20,.1)!important}
+.lab,.sect{color:var(--ink2)!important;font-family:var(--display);font-weight:400;letter-spacing:.08em!important}
+.lab svg *{stroke:var(--ink2)}
+#heard{font-family:var(--display)!important;font-weight:400!important;color:var(--ink)!important;text-shadow:none!important}
+#parsed{color:var(--crimson2)!important;font-weight:800}
+.seg{background:#e6d3a6!important;border:2px solid rgba(43,33,25,.55);border-radius:.25em!important}
+.seg i{background:linear-gradient(180deg,#e070ff,#a43ed8 60%,#7a22b0)!important;box-shadow:none!important}
+#elv{font-family:var(--display);font-weight:400!important;color:var(--violet)}
+.tile{background:linear-gradient(180deg,#fff7e0,#f6e1ad)!important;border:3px solid var(--ink)!important;
+  box-shadow:0 4px 0 var(--ink)!important;color:var(--ink)}
+.tile .n{font-family:var(--display);font-weight:400!important;letter-spacing:.02em}
+.tile .c{color:var(--violet);font-family:var(--display);font-weight:400!important}
+.tile .c svg path{fill:var(--violet)}
+.tile.ok{background:linear-gradient(180deg,#fff2bf,#ffd46b)!important}
+.tile.low{opacity:.5}
+.tile.fire{animation:cocfire .9s ease-out!important}
+@keyframes cocfire{0%{transform:scale(1)}15%{transform:scale(1.08) translateY(-4px);box-shadow:0 8px 0 var(--ink),0 0 0 6px rgba(255,194,58,.8)}100%{transform:scale(1)}}
+#pill{background:linear-gradient(180deg,#ffe8a6,#ffd06a)!important;border:3px solid var(--ink);color:var(--ink);
+  box-shadow:0 4px 0 var(--ink)!important;font-family:var(--display);letter-spacing:.02em}
+#pill::before{display:none!important}
+#pill .ic{fill:var(--crimson)}
+#pillok{border:3px solid var(--ink);box-shadow:0 2px 0 var(--ink)!important}
+#pill.flash{animation:cocpill .8s ease-out!important}
+@keyframes cocpill{0%{box-shadow:0 4px 0 var(--ink),0 0 0 10px rgba(74,166,63,.6)}100%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(74,166,63,0)}}
+
+/* caption + footer */
+#cap b{font-family:var(--display);font-weight:400!important;font-size:1.9em!important;color:var(--ink)!important;
+  text-shadow:0 3px 0 #fff3c9!important;letter-spacing:.02em}
+#cap i{color:var(--ink2)!important;font-weight:800}
+#foot{color:var(--ink2)!important}
+#stats b{color:var(--ink)!important}
+#stats .sep{color:var(--ink3)!important}
+#type{background:#fffdf3!important;border:3px solid var(--ink)!important;color:var(--ink)!important;font-weight:700;
+  box-shadow:inset 0 3px 0 rgba(90,60,20,.12)!important}
+#type::placeholder{color:#b49b78!important}
+#type:focus{box-shadow:0 0 0 4px rgba(255,194,58,.5)!important}
+#wait .sw{background:#d8c49a!important;border:2px solid var(--ink)}
+#wait .sw::after{background:#fff!important;border:1.5px solid var(--ink);top:.08em!important}
+#wait.on .sw{background:var(--leaf)!important}
+#nf{background:var(--parch)!important;border:2.5px solid var(--ink)!important;color:var(--ink)!important;box-shadow:0 3px 0 var(--ink)}
+#nf i{border:1.5px solid var(--ink)}
+#nf.cta{border-color:var(--ink)!important;color:var(--ink)!important;background:linear-gradient(180deg,#ffe28a,var(--gold))!important}
+#nf.cta i,#nf.voice i{background:var(--leaf)!important;box-shadow:none!important}
+#nf b{color:var(--ink)!important}
+#log{color:var(--ink2)!important;font-weight:800}
+#wait:focus-visible,#nf:focus-visible{outline:3px solid #1d4596;outline-offset:3px;border-radius:1em}
+#parsed .ms{color:var(--ink2)}
+#win{gap:.6em;align-items:center}
+#win .wb{width:auto;height:2.3em;padding:0 1em;border-radius:.8em;border:2.5px solid var(--ink)!important;color:var(--ink)!important;cursor:pointer;
+  background:linear-gradient(180deg,#ffd75e,#ffc23a 45%,#e8961c)!important;box-shadow:0 3px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.5);
+  font:400 .95em var(--display)!important;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.45)!important;display:flex;align-items:center;gap:.4em;
+  text-decoration:none;white-space:nowrap}
+#win .wb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+#win button:not(.wb){background:var(--parch)!important;border:2.5px solid var(--ink)!important;color:var(--ink)!important;box-shadow:0 3px 0 var(--ink)}
+
+/* the crest that replaces the orb */
+#crest{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-100%)}
+#crest svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 0 rgba(43,33,25,.35))}
+#crest .spin{transform-origin:100px 100px;animation:cocspin 24s linear infinite}
+#crest .wave{transform-origin:100px 100px;opacity:0}
+#crest.listen .wave{animation:cocwave 1.4s ease-out infinite}
+#crest.listen .wave.w2{animation-delay:.45s}
+#crest.listen .wave.w3{animation-delay:.9s}
+#crest.listen .spin{animation-duration:4s}
+#crest.proc .spin{animation-duration:1.2s}
+#crest.done .medal{animation:cocpop .7s ease-out}
+#crest.err .medal{animation:cocshake .45s ease-in-out}
+#crest .medal{transform-origin:100px 100px}
+@keyframes cocspin{to{transform:rotate(360deg)}}
+@keyframes cocwave{0%{transform:scale(.75);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes cocpop{0%{transform:scale(1)}30%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes cocshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}

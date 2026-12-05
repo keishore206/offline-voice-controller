@@ -1,0 +1,28 @@
+<!-- CR Voice crest: crimson shield, gold crown, lightning bolt (original artwork) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FFD23B2F"
+        android:strokeColor="#FF2B2119"
+        android:strokeWidth="5"
+        android:strokeLineJoin="round"
+        android:pathData="M50,4 L90,18 L86,58 Q80,82 50,96 Q20,82 14,58 L10,18 Z" />
+    <path
+        android:fillColor="#FFE85A45"
+        android:pathData="M50,12 L82,23 L79,56 Q74,76 50,88 Q26,76 21,56 L18,23 Z" />
+    <path
+        android:fillColor="#FFFFC23A"
+        android:strokeColor="#FF2B2119"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M30,44 L34,26 L42,34 L50,20 L58,34 L66,26 L70,44 Z" />
+    <path
+        android:fillColor="#FFFFF6DC"
+        android:strokeColor="#FF2B2119"
+        android:strokeWidth="3.5"
+        android:strokeLineJoin="round"
+        android:pathData="M55,46 L41,66 L50,66 L46,82 L61,60 L52,60 Z" />
+</vector>

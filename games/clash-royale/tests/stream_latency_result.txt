@@ -1,0 +1,72 @@
+﻿
+== quiet room at None dB ==
+  raw OK  'giant right bridge'                       heard 'giant right bridge'                          837 ms
+  raw OK  'drop the giant on the right bridge'       heard 'drop a giant on the right bridge'            587 ms
+  raw OK  'mini pekka right bridge'                  heard 'mini pekka right bridge'                     583 ms
+  raw OK  'mini pekka to the right bridge'           heard 'mini pekka to the right bridge'              564 ms
+  raw OK  'knight right bridge'                      heard 'knight right bridge'                         570 ms
+  raw OK  'knight in the middle'                     heard 'knight in middle'                            565 ms
+  raw OK  'musketeer behind the king'                heard 'musketeer behind the king'                   576 ms
+  raw OK  'musketeer right'                          heard 'musketeer right'                             572 ms
+  raw OK  'archers right'                            heard 'archers right'                               597 ms
+  raw OK  'archers in the center'                    heard 'archers in center'                           593 ms
+  ai  OK  'giant right bridge'                       heard 'giant right bridge'                          675 ms
+  ai  OK  'drop the giant on the right bridge'       heard 'drop a giant on the right bridge'            627 ms
+  ai  OK  'mini pekka right bridge'                  heard 'mini pekka right bridge'                     661 ms
+  ai  OK  'mini pekka to the right bridge'           heard 'mini pekka to the right bridge'              645 ms
+  ai  OK  'knight right bridge'                      heard 'knight right bridge'                         650 ms
+  ai  OK  'knight in the middle'                     heard 'knight in middle'                            604 ms
+  ai  OK  'musketeer behind the king'                heard 'musketeer behind the king'                   656 ms
+  ai  OK  'musketeer right'                          heard 'musketeer right'                             652 ms
+  ai  OK  'archers right'                            heard 'archers right'                               636 ms
+  ai  OK  'archers in the center'                    heard 'archers in center'                           632 ms
+  raw: 10/10 correct, end-of-speech -> result median 580 ms
+  ai : 10/10 correct, end-of-speech -> result median 647 ms
+
+== fan + hum at 5 dB ==
+  raw BAD 'giant right bridge'                       heard ''                                            nan ms
+  raw BAD 'drop the giant on the right bridge'       heard ''                                            nan ms
+  raw BAD 'mini pekka right bridge'                  heard ''                                            nan ms
+  raw BAD 'mini pekka to the right bridge'           heard ''                                            nan ms
+  raw BAD 'knight right bridge'                      heard ''                                            nan ms
+  raw BAD 'knight in the middle'                     heard ''                                            nan ms
+  raw BAD 'musketeer behind the king'                heard ''                                            nan ms
+  raw BAD 'musketeer right'                          heard ''                                            nan ms
+  raw BAD 'archers right'                            heard ''                                            nan ms
+  raw BAD 'archers in the center'                    heard 'cycle'                                       514 ms
+  ai  BAD 'giant right bridge'                       heard 'fireball right bridge'                       833 ms
+  ai  OK  'drop the giant on the right bridge'       heard 'drop a giant on the right bridge'            755 ms
+  ai  OK  'mini pekka right bridge'                  heard 'mini pekka right bridge'                     706 ms
+  ai  OK  'mini pekka to the right bridge'           heard 'mini pekka to the right bridge'              725 ms
+  ai  OK  'knight right bridge'                      heard 'knight right bridge'                         652 ms
+  ai  OK  'knight in the middle'                     heard 'knight in middle'                            687 ms
+  ai  OK  'musketeer behind the king'                heard 'musketeer behind king'                       738 ms
+  ai  OK  'musketeer right'                          heard 'musketeer right'                             661 ms
+  ai  OK  'archers right'                            heard 'archers right'                               636 ms
+  ai  OK  'archers in the center'                    heard 'archers in center'                           593 ms
+  raw: 0/10 correct, end-of-speech -> result median 514 ms
+  ai : 9/10 correct, end-of-speech -> result median 697 ms
+
+== people talking at 10 dB ==
+  raw OK  'giant right bridge'                       heard 'a giant right bridge'                        844 ms
+  raw OK  'drop the giant on the right bridge'       heard 'drop a giant on the right bridge'            990 ms
+  raw OK  'mini pekka right bridge'                  heard 'throw a mini pekka right bridge'             835 ms
+  raw BAD 'mini pekka to the right bridge'           heard ''                                            nan ms
+  raw BAD 'knight right bridge'                      heard 'mini pekka to the right bridge'            -1186 ms
+  raw OK  'knight in the middle'                     heard 'knight in middle'                            888 ms
+  raw OK  'musketeer behind the king'                heard 'musketeer behind king tower'                2499 ms
+  raw BAD 'musketeer right'                          heard ''                                            nan ms
+  raw BAD 'archers right'                            heard 'a musketeer right and then send a archers right'   1571 ms
+  raw BAD 'archers in the center'                    heard ''                                            nan ms
+  ai  BAD 'giant right bridge'                       heard 'the giant right bridge and throw my giant the center'   2488 ms
+  ai  OK  'drop the giant on the right bridge'       heard 'drop a giant on the right bridge'           1028 ms
+  ai  OK  'mini pekka right bridge'                  heard 'place mini pekka right bridge'              1710 ms
+  ai  OK  'mini pekka to the right bridge'           heard 'a mini pekka to the right bridge'           2652 ms
+  ai  OK  'knight right bridge'                      heard 'place knight right bridge'                   855 ms
+  ai  OK  'knight in the middle'                     heard 'play knight in middle'                      1447 ms
+  ai  BAD 'musketeer behind the king'                heard ''                                            nan ms
+  ai  BAD 'musketeer right'                          heard 'archer to their right tower'                1818 ms
+  ai  OK  'archers right'                            heard 'throw a archers right'                      1480 ms
+  ai  OK  'archers in the center'                    heard 'archers in the center'                      1716 ms
+  raw: 5/10 correct, end-of-speech -> result median 888 ms
+  ai : 7/10 correct, end-of-speech -> result median 1710 ms

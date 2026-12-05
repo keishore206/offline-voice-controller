@@ -1,0 +1,23 @@
+# Offline Voice-to-Action System Controller
+
+> Speak or type a task in plain English: it becomes a workflow, is read back, and runs only after the user says yes.
+> The Windows assistant runs fully offline (speech, planning, voice replies, actions). The same voice-to-action idea
+> drives Clash Royale (desktop app, Android app, web demo) in games/clash-royale.
+
+## Pages
+- [Live demo](index.html): the real rule planner (voice_controller/rules.py) runs in the browser via Pyodide.
+  Type a task, see the workflow, answer "yes" / "no" / a change ("send it to priya instead").
+- [Clash Royale voice-to-action demo](cr/): simulated arena, phone microphone over a QR code, agent test page.
+- [Clash Royale agent test page](cr/agent.html): text in, JSON out, 21-command self-test.
+
+## Testing as an agent
+- `index.html?task=tell%20arjun%20that%20the%20lab%20got%20moved%20to%203pm` plans the task; the JSON is in `#result`,
+  `<body data-state="done">` is set when finished, `data-engine` says whether the live planner ("pyodide") or the
+  precomputed examples ("examples") were used.
+- `index.html?task=...&reply=yes` also answers the confirmation question (`yes`, `no`, or a change).
+- JavaScript: `VoiceController.plan(text)`, `VoiceController.reply(answer)`.
+- [examples.json](examples.json): workflows for 10 example tasks, produced by the same planner (checked by tests).
+
+## Source
+- https://github.com/keishore206/offline-voice-controller (Python package voice_controller/, 160+ pytest tests)
+- Android app: https://github.com/keishore206/offline-voice-controller/releases/latest/download/CRVoice.apk
